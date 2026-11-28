@@ -172,7 +172,7 @@ def extract_narrative_numeric_claims(corpus_text: str) -> List[Dict[str, Any]]:
     claims: List[Dict[str, Any]] = []
     for m in re.finditer(pattern, corpus_text, re.IGNORECASE):
         raw_subj = m.group(1).strip()
-        val_str = m.group(2).strip()
+        val_str = m.group(2).strip().rstrip(".,;")  # titik akhir kalimat bukan bagian angka ("...468,00." gagal diparse dan klaimnya hilang)
         cleaned_subj = re.sub(r"(?i)\b(sedangkan|sementara|adapun|bagi|untuk|dan|serta|while|whereas|for|and)\b", "", raw_subj).strip()
         cleaned_subj = re.sub(r"\s+", " ", cleaned_subj).strip()
         num_val = parse_numeric_value(val_str)
