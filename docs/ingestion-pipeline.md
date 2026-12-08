@@ -15,6 +15,20 @@ Ekstraksi dilakukan oleh `app/services/table_extractor.py:PdfTableExtractor.extr
 3. **OCR Halaman Scan (`_ocr`)**: Dipakai jika teks minim (< 15 karakter) dan `OCR_ENABLED` bernilai `True`, selama kuota `OCR_MAX_PAGES` masih tersedia. Halaman dirender via `app/services/ocr_engine.py:ocr_pdf_page`.
 4. **Fallback Teks Biasa**: Jika tabel tidak terdeteksi atau ekstraksi tata letak gagal/menghasilkan `None`, pemrosesan kembali ke teks tata letak standar `pypdf` (`extract_text(extraction_mode="layout")`).
 
+### 2a. Lembar ganda (dua halaman berdampingan)
+Pracetak laporan sering berupa lembar lanskap (mis. A3) berisi dua halaman A4 berdampingan. Ekstraksi biasa mencampur baris halaman
+kiri dan kanan (satu kalimat bisa disisipi paragraf halaman lain). `column_layout.spread_gutter` mendeteksi lembar ganda dari
+geometri kata: rasio lebar/tinggi 1,25-1,65, lorong tengah kosong sepanjang lembar, dan isi di kedua sisi. Lembar yang lolos
+dipecah di titik tengah: tiap separuh diproses sendiri (`PdfTableExtractor._spread`: tabel, kolom, teks), kiri lebih dulu, lalu
+digabung menjadi satu catatan. Nomor halaman dan koordinat `bbox` tetap milik lembar PDF, sehingga sitasi tidak bergeser.
+Slide (16:9), halaman potret, halaman dengan judul di tengah, dan halaman yang isinya melintasi tengah tidak dipecah.
+
+### 2b. Header, footer, dan nomor halaman berulang
+`app/services/page_furniture.py` membuang baris berulang di tepi halaman (3 baris atas dan bawah, termasuk ujung bagian prosa
+pada halaman bertabel) setelah semua halaman diekstrak. Syaratnya konservatif: berulang pada sedikitnya 60% halaman dan minimal
+4 halaman; angka yang berubah hanya dianggap nomor halaman bila mengikuti urutan halaman (judul seperti "Pasal 12" tidak ikut
+terbuang); baris bertipe data tidak pernah dibuang. Halaman yang diubah ditandai `furniture_removed` pada metadata.
+
 ## 3. Format Catatan Tabel & Pengisian Sel Gabungan
 - **Format**: Setiap baris tabel diubah menjadi catatan mandiri berformat `"Kolom: nilai; ..."` oleh `app/services/table_records.py:rows_to_records`. Format ini menjaga keterikatan angka dengan nama entitasnya agar tidak terpisah saat teks dipotong menjadi chunk.
 - **Header Generik**: Jika header hanya berupa label bawaan ("Kolom 1", "Kolom 2"), baris diformat sebagai `"nilai1 | nilai2"`.

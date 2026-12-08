@@ -8,6 +8,7 @@ from pypdf import PdfReader
 
 from app.schemas.rag import DocumentItem
 from app.core.config import settings
+from app.services.page_furniture import strip_page_furniture
 from app.services.table_extractor import PdfTableExtractor
 from app.services.table_markdown import TableExtractor
 from app.services.vision_parser import MultiModalVisionParser
@@ -97,6 +98,19 @@ class DocumentParserService:
             return True
         control = sum(1 for b in sample if b < 32 and b not in (9, 10, 13, 12))
         return bool(sample) and control / len(sample) > 0.05
+
+    @staticmethod
+    def _strip_page_furniture(documents: List[DocumentItem]) -> None:
+        """Buang header, footer, dan nomor halaman berulang dari isi halaman PDF (lihat page_furniture)."""
+        cleaned, removed = strip_page_furniture(
+            [d.content for d in documents], [int((d.metadata or {}).get("page") or i + 1) for i, d in enumerate(documents)]
+        )
+        if not removed:
+            return
+        for doc, text in zip(documents, cleaned):
+            if text != doc.content:
+                doc.content = text
+                doc.metadata["furniture_removed"] = True
 
     @classmethod
     def parse_bytes(cls, content_bytes: bytes, filename: str) -> Tuple[List[DocumentItem], str]:
@@ -232,6 +246,8 @@ class DocumentParserService:
                                 "hybrid_ocr": hybrid_added,
                             }
                         ))
+
+                cls._strip_page_furniture(documents)
 
                 if not documents:
                     raise HTTPException(
