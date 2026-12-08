@@ -52,7 +52,7 @@ tests/test_rag.py::test_rag_indirect_prompt_injection_retrieval_elimination
 tests/test_rag.py::test_rag_semantic_cache_hit
 tests/test_rag_evaluation_matrix.py::test_rag_query_embeds_quality_metrics
 tests/test_rag_evaluation_matrix.py::test_rag_query_latency_confidence_score
-tests/test_rag_stress_matrix.py::test_macro_document_query_end_to_end_context_expansion
+tests/test_rag_stress_matrix.py::test_macro_document_query_surfaces_the_document_identity
 tests/test_rag_stress_matrix.py::test_negative_out_of_domain_traps_zero_token_cost[Bagaimana resep dan takaran bumbu memasak opor ayam kampung gurih?]
 tests/test_rag_stress_matrix.py::test_negative_out_of_domain_traps_zero_token_cost[Cara meracik bumbu rendang daging padang asli yang empuk dan hitam]
 tests/test_rag_stress_matrix.py::test_negative_out_of_domain_traps_zero_token_cost[Rekomendasi build item hero Dota 2 Invoker untuk mid lane]

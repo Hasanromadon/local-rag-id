@@ -102,24 +102,35 @@ async def _corpus_contains(term: str) -> bool:
         await client.close()
 
 
+SDSN_PAGES = [
+    "SDSN_2023.pdf. Susunan Dalam Satu Naskah (SDSN) Undang-Undang tentang Ketentuan Umum dan Tata Cara Perpajakan, "
+    "Pajak Penghasilan, Pajak Pertambahan Nilai, dan Bea Meterai. Naskah ini menggabungkan seluruh perubahan menjadi satu teks.",
+    "Pasal 1. Dalam Undang-Undang ini yang dimaksud dengan Wajib Pajak adalah orang pribadi atau badan yang menurut ketentuan "
+    "peraturan perundang-undangan perpajakan ditentukan untuk melakukan kewajiban perpajakan.",
+    "Pasal 3. Tarif Bea Meterai ditetapkan tunggal sebesar Rp10.000,00 untuk setiap dokumen yang terutang Bea Meterai, "
+    "dan dikenakan satu kali atas dokumen yang sama.",
+    "Pasal 7. Tarif Pajak Pertambahan Nilai yang berlaku sebesar 11 persen dari dasar pengenaan pajak, "
+    "dan pengusaha kena pajak wajib memungut dan menyetorkannya.",
+]
+
+
 @pytest.mark.asyncio
-async def test_macro_document_query_end_to_end_context_expansion():
-    """Memastikan kueri makro 'apa itu SDSN' berhasil mengaitkan identitas dokumen naskah
-    resmi tanpa mengalami chunk myopia ke pasal bea meterai tunggal."""
-    if not await _corpus_contains("SDSN"):
-        pytest.skip("Korpus live tidak memuat dokumen SDSN; jawaban not-found memang benar.")
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
-        res = await client.post(
-            "/api/v1/rag/query",
-            json={"question": "Apakah itu SDSN?"}
-        )
-        assert res.status_code == 200
-        data = res.json()
-        assert data["success"] is True
-        answer = data["data"]["answer"]
-        # Jawaban harus mencakup nama resmi lengkap naskah perpajakan
-        assert "Susunan Dalam Satu Naskah" in answer
-        assert "Pajak" in answer or "Perpajakan" in answer
-        # Jumlah sumber retrieval harus mencakup overview chunk (minimal 3 sumber)
-        assert len(data["data"]["sources"]) >= 3
+async def test_macro_document_query_surfaces_the_document_identity(temp_rag_service):
+    """Kueri makro "Apakah itu SDSN?" harus memunculkan identitas naskah (nama lengkapnya), bukan hanya satu pasal seperti
+    bea meterai tunggal (chunk myopia). Hermetis: korpus kecil di koleksi sementara, dan yang diperiksa adalah sumber hasil
+    retrieval, bukan kata-kata jawaban LLM yang berbeda dari satu eksekusi ke eksekusi lain."""
+    from app.schemas.rag import RAGQueryRequest
+
+    rag = temp_rag_service
+    items = [
+        DocumentItem(content=text, metadata={"source": "SDSN_2023.pdf", "page": i + 1, "total_pages": len(SDSN_PAGES)})
+        for i, text in enumerate(SDSN_PAGES)
+    ]
+    await rag.ingest_documents(IngestRequest(documents=items))
+
+    resp, _ = await rag.query_rag(RAGQueryRequest(question="Apakah itu SDSN?", top_k=3))
+
+    assert resp.sources, "retrieval tidak boleh kosong untuk dokumen yang baru saja di-ingest"
+    sources_text = " ".join(src.content for src in resp.sources)
+    assert "Susunan Dalam Satu Naskah" in sources_text
+    assert {src.metadata.get("source") for src in resp.sources} == {"SDSN_2023.pdf"}

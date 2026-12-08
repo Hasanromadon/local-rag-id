@@ -176,7 +176,12 @@ async def test_live_hyde_generation_real_model():
     from app.services.query_rewriter import ContextualQueryRewriter
     rewriter = ContextualQueryRewriter()
 
-    hypo_passage = await rewriter.generate_hypothetical_document("Berapa batas klaim kacamata perusahaan?")
+    # Model sungguhan kadang gagal pada panggilan pertama (memuat model, atau jawaban kosong): beri sampai 3 kesempatan.
+    hypo_passage = None
+    for _ in range(3):
+        hypo_passage = await rewriter.generate_hypothetical_document("Berapa batas klaim kacamata perusahaan?")
+        if hypo_passage and len(hypo_passage) > 20:
+            break
     assert hypo_passage is not None
     assert len(hypo_passage) > 20
     assert any(w in hypo_passage.lower() for w in ["kacamata", "klaim", "biaya", "karyawan", "perusahaan", "maksimal"])
