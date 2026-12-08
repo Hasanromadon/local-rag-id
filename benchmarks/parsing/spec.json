@@ -1,0 +1,170 @@
+{
+ "name": "parsing_basic",
+ "description": "Kasus yang disusun dari halaman PDF nyata: lembar ganda (two_up), header/footer berulang (stamped), dan halaman biasa sebagai kontrol regresi. Dokumen: dua makalah arXiv (2410.09871, 2412.07626) dan Berita Negara 649/2012 (peraturan.go.id).",
+ "cases": [
+  {
+   "id": "two_up:arxiv_omnidocbench:3-4",
+   "type": "two_up",
+   "doc": "arxiv_omnidocbench.pdf",
+   "pages": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "two_up:arxiv_omnidocbench:5-6",
+   "type": "two_up",
+   "doc": "arxiv_omnidocbench.pdf",
+   "pages": [
+    5,
+    6
+   ]
+  },
+  {
+   "id": "two_up:arxiv_omnidocbench:7-8",
+   "type": "two_up",
+   "doc": "arxiv_omnidocbench.pdf",
+   "pages": [
+    7,
+    8
+   ]
+  },
+  {
+   "id": "two_up:arxiv_omnidocbench:9-10",
+   "type": "two_up",
+   "doc": "arxiv_omnidocbench.pdf",
+   "pages": [
+    9,
+    10
+   ]
+  },
+  {
+   "id": "two_up:arxiv_omnidocbench:11-12",
+   "type": "two_up",
+   "doc": "arxiv_omnidocbench.pdf",
+   "pages": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "two_up:arxiv_pdf_parsing_tools:3-4",
+   "type": "two_up",
+   "doc": "arxiv_pdf_parsing_tools.pdf",
+   "pages": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "two_up:arxiv_pdf_parsing_tools:5-6",
+   "type": "two_up",
+   "doc": "arxiv_pdf_parsing_tools.pdf",
+   "pages": [
+    5,
+    6
+   ]
+  },
+  {
+   "id": "two_up:arxiv_pdf_parsing_tools:7-8",
+   "type": "two_up",
+   "doc": "arxiv_pdf_parsing_tools.pdf",
+   "pages": [
+    7,
+    8
+   ]
+  },
+  {
+   "id": "two_up:bn649_2012:1-2",
+   "type": "two_up",
+   "doc": "bn649_2012.pdf",
+   "pages": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "stamped:arxiv_omnidocbench:3-14",
+   "type": "stamped",
+   "doc": "arxiv_omnidocbench.pdf",
+   "pages": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ]
+  },
+  {
+   "id": "stamped:arxiv_pdf_parsing_tools:2-13",
+   "type": "stamped",
+   "doc": "arxiv_pdf_parsing_tools.pdf",
+   "pages": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ]
+  },
+  {
+   "id": "controls:arxiv_omnidocbench:3-12",
+   "type": "controls",
+   "doc": "arxiv_omnidocbench.pdf",
+   "pages": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  {
+   "id": "controls:arxiv_pdf_parsing_tools:2-12",
+   "type": "controls",
+   "doc": "arxiv_pdf_parsing_tools.pdf",
+   "pages": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  {
+   "id": "controls:bn649_2012:1-3",
+   "type": "controls",
+   "doc": "bn649_2012.pdf",
+   "pages": [
+    1,
+    2,
+    3
+   ]
+  }
+ ]
+}

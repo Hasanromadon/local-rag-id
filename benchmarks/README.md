@@ -71,3 +71,20 @@ Bukti divalidasi mesin: harus kutipan persis 3-12 kata yang muncul tepat sekali 
 atau merujuk "teks ini". Yang tersisa untuk manusia hanya mutu pertanyaan (jelas, tidak ambigu, benar-benar layak ditanyakan).
 Setiap butir bertanda `"needs_review": true`; periksa, hapus yang buruk, lalu hapus tandanya. Set yang dibuat dari dokumen yang
 belum pernah dilihat pipeline adalah satu-satunya yang mengukur generalisasi.
+
+## Mengukur parsing PDF (tanpa LLM)
+
+`scripts/parse_bench.py` mengukur kualitas ekstraksi teks saja: deterministik, selesai dalam hitungan detik, dan tidak butuh Qdrant atau
+Ollama. Kasusnya disusun dari halaman PDF nyata sehingga jawaban yang benar diketahui pasti (`benchmarks/parsing/spec.json`):
+
+```bash
+.venv/bin/python scripts/parse_bench.py --docs /folder/pdf --baseline benchmarks/results/parse_baseline.json
+```
+
+- `two_up`: dua halaman diletakkan berdampingan pada satu lembar lanskap; kesetiaan urutan baca terhadap teks kedua halaman dibaca
+  terpisah (1,00 = sama). Bila skor di bawah 0,97 dan salah satu halaman referensi jatuh ke jalur teks biasa, status "tak tentu".
+- `stamped`: header dan footer berulang ditambahkan pada tiap halaman; stempel harus hilang dan isi asli tidak boleh berkurang.
+- `controls`: halaman apa adanya, dibandingkan dengan baseline untuk menangkap regresi (halaman biasa yang salah dipecah atau
+  kehilangan teks).
+
+Dokumen uji (dua makalah arXiv 2410.09871 dan 2412.07626, serta Berita Negara 649/2012 dari peraturan.go.id) tidak ikut repositori.

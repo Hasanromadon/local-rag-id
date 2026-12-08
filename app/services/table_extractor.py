@@ -13,7 +13,7 @@ from typing import Dict, List, Optional
 import pdfplumber
 
 from app.core.config import settings
-from app.services.column_layout import order_columns
+from app.services.column_layout import SPREAD_ASPECT, order_columns, spread_gutter
 from app.services.layout_tables import Word, layout_page
 from app.services.numeric_normalizer import _is_amount
 from app.services.table_records import _Carry, rows_to_records  # noqa: F401 (re-export)
@@ -56,24 +56,13 @@ class PdfTableExtractor:
             skipped_ocr = 0
             with pdfplumber.open(io.BytesIO(content)) as pdf:
                 for number, page in enumerate(pdf.pages, 1):
-                    carry_before = copy.deepcopy(carry)
-                    result = cls._ruled(page, carry)
-                    if (
-                        result is not None and result.orphan_rows >= MIN_ORPHAN_ROWS and result.table_amounts == 0
-                        and len(page.chars) >= MIN_TEXT_CHARS
-                    ):
-                        # Garis hanya mengenali sebagian tabel (mis. pita header): badan tabel jatuh ke teks biasa dan
-                        # terpisah dari header kolomnya. Pakai jalur tanpa garis bila ia menemukan lebih banyak baris.
-                        alt_carry = copy.deepcopy(carry_before)
-                        alt = cls._borderless(page, alt_carry)
-                        if alt is not None and alt.row_count > result.row_count:
-                            result = alt
-                            carry.header, carry.last_row = alt_carry.header, alt_carry.last_row
-                    if result is None:
-                        if len(page.chars) >= MIN_TEXT_CHARS:
-                            # Dua kolom prosa dicek lebih dulu: jalur tanpa garis menganggap kolom sebagai tabel palsu
-                            result = cls._columns(page) or cls._borderless(page, carry)
-                        elif settings.OCR_ENABLED:
+                    spread_x = cls._spread_gutter(page)
+                    if spread_x is not None:
+                        # Lembar ganda (dua halaman berdampingan): tiap halaman diproses sendiri, kiri dulu baru kanan
+                        result = cls._spread(page, spread_x, carry)
+                    else:
+                        result = cls._structured(page, carry)
+                        if result is None and len(page.chars) < MIN_TEXT_CHARS and settings.OCR_ENABLED:
                             if ocr_budget > 0:
                                 ocr_budget -= 1
                                 result = cls._ocr(content, number - 1, carry)
@@ -88,6 +77,67 @@ class PdfTableExtractor:
         except Exception as e:
             logger.warning(f"Ekstraksi tata letak PDF gagal, memakai jalur teks biasa: {e}")
             return None
+
+    @classmethod
+    def _structured(cls, page, carry: _Carry) -> Optional[PageTables]:
+        """Hasil tata letak satu halaman (utuh atau separuh lembar ganda), tanpa OCR: tabel bergaris, tabel tanpa garis, atau
+        prosa dua kolom. None bila tak ada yang berlaku (jalur teks biasa) atau halaman tanpa lapisan teks."""
+        carry_before = copy.deepcopy(carry)
+        result = cls._ruled(page, carry)
+        if (
+            result is not None and result.orphan_rows >= MIN_ORPHAN_ROWS and result.table_amounts == 0
+            and len(page.chars) >= MIN_TEXT_CHARS
+        ):
+            # Garis hanya mengenali sebagian tabel (mis. pita header): badan tabel jatuh ke teks biasa dan
+            # terpisah dari header kolomnya. Pakai jalur tanpa garis bila ia menemukan lebih banyak baris.
+            alt_carry = copy.deepcopy(carry_before)
+            alt = cls._borderless(page, alt_carry)
+            if alt is not None and alt.row_count > result.row_count:
+                result = alt
+                carry.header, carry.last_row = alt_carry.header, alt_carry.last_row
+        if result is None and len(page.chars) >= MIN_TEXT_CHARS:
+            # Dua kolom prosa dicek lebih dulu: jalur tanpa garis menganggap kolom sebagai tabel palsu
+            result = cls._columns(page) or cls._borderless(page, carry)
+        return result
+
+    @staticmethod
+    def _spread_gutter(page) -> Optional[float]:
+        """Titik lipat bila halaman PDF ini lembar ganda (dua halaman berdampingan), selain itu None. Pemeriksaan rasio
+        dulu: halaman potret dan slide tidak perlu ekstraksi kata."""
+        width, height = float(page.width), float(page.height)
+        if height <= 0 or not (SPREAD_ASPECT[0] <= width / height <= SPREAD_ASPECT[1]) or len(page.chars) < MIN_TEXT_CHARS:
+            return None
+        words = [
+            Word(w["text"], w["x0"], w["x1"], w["top"], w["bottom"])
+            for w in page.filter(_is_upright).extract_words(x_tolerance=1.5, y_tolerance=2, keep_blank_chars=False)
+        ]
+        return spread_gutter(words, width, height)
+
+    @classmethod
+    def _spread(cls, page, gutter_x: float, carry: _Carry) -> Optional[PageTables]:
+        """Kedua halaman lembar ganda diekstrak sendiri-sendiri (kiri lalu kanan) lalu digabung menjadi satu catatan. Nomor
+        halaman PDF dan koordinat bbox tetap milik lembar, sehingga sitasi dan sorotan konsisten."""
+        width, height = float(page.width), float(page.height)
+        parts: List[str] = []
+        results: List[PageTables] = []
+        for half in (page.crop((0, 0, gutter_x, height)), page.crop((gutter_x, 0, width, height))):
+            res = cls._structured(half, carry)
+            if res is not None:
+                results.append(res)
+                parts.append(res.text)
+                continue
+            plain = (half.filter(_is_upright).extract_text(x_tolerance=1.5, y_tolerance=2) or "").strip()
+            if plain:
+                parts.append(plain)
+        if not parts:
+            return None
+        with_tables = [r for r in results if r.table_count > 0]
+        mode = (with_tables or results)[0].mode if results else "spread_text"
+        bboxes = [b for r in results if r.bboxes for b in r.bboxes]
+        return PageTables(
+            text="\n\n".join(parts), table_count=sum(r.table_count for r in results),
+            row_count=sum(r.row_count for r in results), mode=mode, bboxes=bboxes or None,
+        )
 
     @staticmethod
     def _ruled(page, carry: _Carry) -> Optional[PageTables]:
@@ -130,8 +180,9 @@ class PdfTableExtractor:
     @staticmethod
     def _columns(page) -> Optional[PageTables]:
         """Halaman prosa dua kolom: teks dengan urutan baca kolom kiri lalu kanan, tanpa tabel."""
+        dx = float(page.bbox[0])  # separuh lembar ganda: koordinat kata absolut, geser ke 0 untuk deteksi kolom
         words = [
-            Word(w["text"], w["x0"], w["x1"], w["top"], w["bottom"])
+            Word(w["text"], w["x0"] - dx, w["x1"] - dx, w["top"], w["bottom"])
             for w in page.filter(_is_upright).extract_words(x_tolerance=1.5, y_tolerance=2, keep_blank_chars=False)
         ]
         text = order_columns(words, float(page.width))

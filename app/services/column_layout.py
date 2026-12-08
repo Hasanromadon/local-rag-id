@@ -58,6 +58,33 @@ def _split(line: Line, center: float) -> Optional[Tuple[List[Word], List[Word]]]
     return left, right
 
 
+SPREAD_ASPECT = (1.25, 1.65)  # lebar/tinggi: 2 x A4 = 1,41; 2 x letter = 1,55. Slide 16:9 (1,78) tidak termasuk
+SPREAD_MIN_WORDS = 80
+SPREAD_CORRIDOR = 15.0        # pt, setengah lebar lorong tengah yang harus bebas kata
+SPREAD_MIN_SIDE = 0.15        # tiap halaman harus memuat sedikitnya porsi kata ini
+
+
+def spread_gutter(words: List[Word], page_width: float, page_height: float) -> Optional[float]:
+    """Titik lipatan (pt) bila lembar ini dua halaman berdampingan, atau None.
+
+    Pracetak laporan (mis. A3 lanskap berisi dua halaman A4) membuat ekstraksi teks mencampur baris halaman kiri dan kanan.
+    Ciri lembar ganda: rasio lanskap sekitar 1,4-1,55 dan lorong tengah KOSONG sepanjang lembar (tidak satu kata pun melintas),
+    dengan isi di kedua sisi. Judul di tengah, tabel lebar, atau slide (isi melintasi tengah) tidak lolos."""
+    if page_height <= 0 or not (SPREAD_ASPECT[0] <= page_width / page_height <= SPREAD_ASPECT[1]):
+        return None
+    if len(words) < SPREAD_MIN_WORDS:
+        return None
+    center = page_width / 2
+    lo, hi = center - SPREAD_CORRIDOR, center + SPREAD_CORRIDOR
+    if any(w.x1 > lo and w.x0 < hi for w in words):
+        return None
+    left = sum(1 for w in words if (w.x0 + w.x1) / 2 < center)
+    right = len(words) - left
+    if min(left, right) < SPREAD_MIN_SIDE * len(words):
+        return None
+    return center
+
+
 def order_columns(words: List[Word], page_width: float) -> Optional[str]:
     """Teks dengan urutan baca dua kolom, atau None bila halaman bukan dua kolom prosa."""
     if len(words) < MIN_WORDS:
