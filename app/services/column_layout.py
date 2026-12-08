@@ -44,6 +44,37 @@ def _gutter(lines: List[Line], page_width: float) -> Optional[float]:
     return median((g[0] + g[1]) / 2 for g in gaps)
 
 
+PROJECTION_TOLERANCE = 0.04   # porsi kata yang boleh melintasi lorong (baris selebar halaman: judul, keterangan, persamaan)
+MIN_PROJECTION_GUTTER = 10.0  # pt, lebar minimal lorong hasil proyeksi
+MIN_SIDE_SHARE = 0.25         # tiap kolom minimal memuat porsi kata ini (jalur proyeksi)
+MIN_SIDE_ROWS = 4
+
+
+def _projection_gutter(words: List[Word], page_width: float) -> Optional[float]:
+    """Titik tengah lorong dari proyeksi horizontal kata, atau None.
+
+    Pencarian per-baris (`_gutter`) mensyaratkan baris kiri dan kanan sejajar. Bila satu kolom punya persamaan, gambar, atau spasi
+    paragraf yang berbeda, garis dasar kedua kolom bergeser dan tiap baris hanya berisi satu sisi. Proyeksi tidak peduli garis
+    dasar: ia mencari pita vertikal di tengah halaman yang nyaris tak dilintasi kata. Baris selebar halaman (judul, keterangan)
+    menambah hitungan pada setiap titik pita, jadi ada toleransi."""
+    lo, hi = int(page_width * CENTRAL_BAND[0]), int(page_width * CENTRAL_BAND[1])
+    if hi <= lo or not words:
+        return None
+    allowed = max(2, int(PROJECTION_TOLERANCE * len(words)))
+    crossing = [0] * (hi - lo)
+    for w in words:
+        for x in range(max(lo, int(w.x0)), min(hi, int(w.x1) + 1)):
+            crossing[x - lo] += 1
+    best_len = best_start = run = 0
+    for i, c in enumerate(crossing):
+        run = run + 1 if c <= allowed else 0
+        if run > best_len:
+            best_len, best_start = run, i - run + 1
+    if best_len < MIN_PROJECTION_GUTTER:
+        return None
+    return lo + best_start + best_len / 2
+
+
 def _split(line: Line, center: float) -> Optional[Tuple[List[Word], List[Word]]]:
     """(kiri, kanan) untuk baris yang menghormati lorong; None untuk baris selebar halaman (judul, keterangan gambar).
 
@@ -85,27 +116,51 @@ def spread_gutter(words: List[Word], page_width: float, page_height: float) -> O
     return center
 
 
-def order_columns(words: List[Word], page_width: float) -> Optional[str]:
-    """Teks dengan urutan baca dua kolom, atau None bila halaman bukan dua kolom prosa."""
+def order_columns(words: List[Word], page_width: float, tolerant: bool = False) -> Optional[str]:
+    """Teks dengan urutan baca dua kolom, atau None bila halaman bukan dua kolom prosa.
+
+    `tolerant=True` menambah pencarian lorong lewat proyeksi untuk kolom yang barisnya tidak sejajar. Pemanggil hanya
+    memakainya untuk halaman tanpa tabel: baris tabel yang tidak melintasi lorong ikut terpisah kiri-kanan dan angka tabel
+    terlepas dari barisnya."""
     if len(words) < MIN_WORDS:
         return None
     lines = group_lines(words)
     gutter = _gutter(lines, page_width)
+    projected = gutter is None
+    if projected and tolerant:
+        gutter = _projection_gutter(words, page_width)
     if gutter is None:
         return None
     split = [_split(ln, gutter) for ln in lines]
 
     cols = [s for s in split if s is not None]
     both = [s for s in cols if s[0] and s[1]]
-    if len(both) < 0.4 * len(lines) or len(both) < 4:
-        return None
+    if projected:
+        # Garis dasar kolom tidak sejajar: baris kebanyakan satu sisi, jadi syaratnya per kolom, bukan per baris dua sisi
+        rows_left, rows_right = [s[0] for s in cols if s[0]], [s[1] for s in cols if s[1]]
+        if len(rows_left) < MIN_SIDE_ROWS or len(rows_right) < MIN_SIDE_ROWS:
+            return None
+        n_left, n_right = sum(len(r) for r in rows_left), sum(len(r) for r in rows_right)
+        if min(n_left, n_right) < MIN_SIDE_SHARE * (n_left + n_right):
+            return None
+        # Baris dua sisi yang salah satu sisinya pendek atau berangka adalah baris tabel (nama + nilai); memisahkannya kiri-kanan
+        # melepaskan angka dari namanya, jadi halaman seperti itu ditolak seluruhnya.
+        tableish = [s for s in both if min(len(s[0]), len(s[1])) <= 2
+                    or sum(1 for w in s[1] if _NUMERIC.match(w.text)) * 2 > len(s[1])]
+        if len(tableish) >= 2:
+            return None
+        sides = [rows_left, rows_right]
+        tokens = [w.text for rows in sides for r in rows for w in r]
+    else:
+        if len(both) < 0.4 * len(lines) or len(both) < 4:
+            return None
+        sides = [[s[0] for s in both], [s[1] for s in both]]
+        tokens = [w.text for s in both for side in s for w in side]
     # Kolom prosa punya baris panjang di KEDUA sisi; pasangan "label ... = nilai" punya sisi kanan pendek, dan memisahkannya
-    # (semua label dulu, nilainya kemudian) merusak hubungan keduanya. Periksa tiap sisi sendiri-sendiri.
-    left_avg = sum(len(s[0]) for s in both) / len(both)
-    right_avg = sum(len(s[1]) for s in both) / len(both)
-    if min(left_avg, right_avg) < MIN_WORDS_PER_SIDE:
+    # (semua label dulu, nilainya kemudian) merusak hubungan keduanya. Periksa tiap sisi sendiri-sendiri. Median, bukan rata-rata:
+    # akhir paragraf yang pendek tidak boleh menggugurkan kolom prosa yang sebenarnya.
+    if min(median(len(r) for r in rows) for rows in sides) < MIN_WORDS_PER_SIDE:
         return None
-    tokens = [w.text for s in both for side in s for w in side]
     if sum(1 for t in tokens if _NUMERIC.match(t)) / max(len(tokens), 1) > MAX_NUMERIC_RATIO:
         return None
 

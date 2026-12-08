@@ -97,7 +97,12 @@ class PdfTableExtractor:
                 carry.header, carry.last_row = alt_carry.header, alt_carry.last_row
         if result is None and len(page.chars) >= MIN_TEXT_CHARS:
             # Dua kolom prosa dicek lebih dulu: jalur tanpa garis menganggap kolom sebagai tabel palsu
-            result = cls._columns(page) or cls._borderless(page, carry)
+            result = cls._columns(page)
+            if result is None:
+                result = cls._borderless(page, carry)
+                if result is None:
+                    # Tanpa tabel: kolom yang barisnya tidak sejajar (persamaan, gambar) masih bisa dibaca per kolom
+                    result = cls._columns(page, tolerant=True)
         return result
 
     @staticmethod
@@ -178,14 +183,14 @@ class PdfTableExtractor:
         )
 
     @staticmethod
-    def _columns(page) -> Optional[PageTables]:
+    def _columns(page, tolerant: bool = False) -> Optional[PageTables]:
         """Halaman prosa dua kolom: teks dengan urutan baca kolom kiri lalu kanan, tanpa tabel."""
         dx = float(page.bbox[0])  # separuh lembar ganda: koordinat kata absolut, geser ke 0 untuk deteksi kolom
         words = [
             Word(w["text"], w["x0"] - dx, w["x1"] - dx, w["top"], w["bottom"])
             for w in page.filter(_is_upright).extract_words(x_tolerance=1.5, y_tolerance=2, keep_blank_chars=False)
         ]
-        text = order_columns(words, float(page.width))
+        text = order_columns(words, float(page.width), tolerant=tolerant)
         if not text:
             return None
         return PageTables(text=text, table_count=0, row_count=0, mode="two_column_text")
