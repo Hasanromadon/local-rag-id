@@ -72,8 +72,10 @@ yang belum pernah dilihat sebelum menyimpulkan bahwa suatu perubahan "lebih baik
 .venv/bin/python scripts/generate_golden.py --docs /folder/dokumen --per-doc 12 --out benchmarks/golden/draft_baru.json
 ```
 
-Bukti divalidasi mesin: harus kutipan persis 3-12 kata yang muncul tepat sekali di dokumen, dan pertanyaan tidak boleh membocorkannya
-atau merujuk "teks ini". Yang tersisa untuk manusia hanya mutu pertanyaan (jelas, tidak ambigu, benar-benar layak ditanyakan).
+Kunci jawaban (`any`) adalah nilai pendek (1-6 kata: angka, nama, tanggal) karena penilai mencarinya di dalam jawaban LLM; kutipan asli ada
+di `evidence_quote`. Divalidasi mesin: kutipan persis 3-12 kata yang muncul tepat sekali di dokumen, kunci ada di kutipan, pertanyaan tidak
+membocorkan kutipan atau kunci dan tidak merujuk "teks ini"; judul huruf besar, daftar terpotong (berakhir ':'), dan kutipan yang hanya
+mengulang pertanyaan ditolak. Yang tersisa untuk manusia hanya mutu pertanyaan (jelas, tidak ambigu, benar-benar layak ditanyakan).
 Setiap butir bertanda `"needs_review": true`; periksa, hapus yang buruk, lalu hapus tandanya. Set yang dibuat dari dokumen yang
 belum pernah dilihat pipeline adalah satu-satunya yang mengukur generalisasi.
 
