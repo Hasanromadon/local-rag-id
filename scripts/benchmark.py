@@ -82,7 +82,7 @@ async def run_benchmark(golden, docs_dir: Path, repeats: int, top_k: int, max_fi
             src = [s.content for s in (resp.sources or [])]
             refused = is_refusal(normalize_not_found(resp.answer))
             return {**score_question(q, resp.answer, src, refused), "ms": ms, "n_src": len(src), "answer": resp.answer,
-                    "confidence": getattr(lat, "confidence_score", None)}
+                    "refused": refused, "confidence": getattr(lat, "confidence_score", None)}
 
         for r in range(repeats):
             t_run = time.time()
@@ -109,6 +109,14 @@ def print_summary(golden, summary, show_failures: bool) -> None:
     print(f"\n== {golden.name} | {summary['runs']} run | model dan pool lihat berkas hasil")
     print(f"jawaban benar : {o['answers']} / {o['n']}   retrieval: {o['retrieval']} / {o['n']}   tidak stabil: {o['unstable']}")
     print(f"di luar cakupan ditolak: {oo['refused']} / {oo['n']}   latensi median {lat['median']} ms, p90 {lat['p90']} ms")
+    for kind, v in (summary.get("by_kind") or {}).items():
+        got = v.get("answers", v.get("refused"))
+        print(f"  {kind:11} {got} / {v['n']}  selang 95% {v['ci'][0]:.2f}-{v['ci'][1]:.2f}")
+    a, fr = summary.get("answered"), summary.get("false_refusal")
+    if a:
+        print(f"jawaban salah dari yang dijawab: {a['wrong']} / {a['n']} ({a['wrong_rate']:.2f}, selang {a['ci'][0]:.2f}-{a['ci'][1]:.2f})")
+    if fr:
+        print(f"pertanyaan berjawaban yang ditolak: {fr['refused']} / {fr['n']} (selang {fr['ci'][0]:.2f}-{fr['ci'][1]:.2f})")
     g = summary.get("gate") or {}
     if g:
         print("gerbang (skor kepercayaan): " + "  ".join(f"{k}={v}" for k, v in g.items()))

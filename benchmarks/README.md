@@ -47,6 +47,11 @@ yang belum pernah dilihat sebelum menyimpulkan bahwa suatu perubahan "lebih baik
   `14,00%` = `14%`) dan tidak sebagai substring (`10.000` tidak cocok dengan `110.000`). Butir lain: substring tanpa
   memedulikan huruf besar/kecil dan spasi.
 - `ood: true`: pertanyaan di luar cakupan; benar bila ditolak.
+- `kind` (opsional): `answerable`, `near_miss` (topik ada di dokumen tetapi faktanya tidak; benar bila ditolak, isi `why_absent`),
+  atau `far_ood`. `ood: true` tanpa `kind` dibaca sebagai `far_ood`. `page` (opsional) = halaman bukti.
+- Laporan `scripts/benchmark.py` kini memuat hasil per `kind` dengan selang Wilson 95%, jawaban salah dari yang dijawab, dan
+  pertanyaan berjawaban yang ditolak. Dua yang terakhir hanya ada bila hasil mencatat penolakan (run baru).
+- `scripts/calibrate_gate.py --max-wrong 0.05` memilih ambang di dalam batas jawaban salah dari yang dilepas gerbang, bukan dari rata-rata.
 - Tulis butir dari **teks mentah dokumen**, sebelum melihat keluaran pipeline.
 
 ## Membaca hasil

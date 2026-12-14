@@ -51,6 +51,8 @@ async def main() -> int:
     ap.add_argument("docs")
     ap.add_argument("questions")
     ap.add_argument("--top-k", type=int, default=3)
+    ap.add_argument("--max-wrong", type=float, default=None,
+                    help="batas laju jawaban salah dari yang dilepas gerbang (mis. 0.05); rekomendasi dipilih di dalam batas ini")
     ap.add_argument("--show-failures", action="store_true", help="cetak pertanyaan yang gagal pada ambang sekarang")
     args = ap.parse_args()
 
@@ -76,9 +78,10 @@ async def main() -> int:
         records = []
         for c in cases:
             ranked = await collect(rag, c["q"], args.top_k)
-            records.append(Record(c["q"], bool(c.get("ood")), tuple(c.get("any", [])), ranked))
+            kind = c.get("kind") or ("far_ood" if c.get("ood") else "answerable")
+            records.append(Record(c["q"], bool(c.get("ood")) or kind != "answerable", tuple(c.get("any", [])), ranked, kind=kind))
         rows = grid_search(records, args.top_k)
-        rec = recommend(rows, (settings.MIN_RAG_CONFIDENCE_THRESHOLD, settings.resolved_crag_lower_threshold))
+        rec = recommend(rows, (settings.MIN_RAG_CONFIDENCE_THRESHOLD, settings.resolved_crag_lower_threshold), max_wrong=args.max_wrong)
     finally:
         if rag is not None:
             for col in (name, rag.cache_service.collection_name):
@@ -92,7 +95,8 @@ async def main() -> int:
     print(f"\nreranker={settings.RERANKER_BACKEND}  top_k={args.top_k}  pertanyaan: {n_ans} jawab, {len(records) - n_ans} luar-domain")
     cur = rec["current"]
     if cur:
-        print(f"ambang sekarang  (atas={cur['upper']:.2f}, bawah={cur['lower']:.2f}): hit={cur['hit']:.2f} abstain={cur['abstain']:.2f}")
+        print(f"ambang sekarang  (atas={cur['upper']:.2f}, bawah={cur['lower']:.2f}): hit={cur['hit']:.2f} abstain={cur['abstain']:.2f} "
+              f"salah-dari-dilepas={cur['wrong']:.2f} ({cur['answered']} dilepas)")
     if args.show_failures:
         from app.services.rag.gate_calibration import decide, outcome
         up, low = settings.MIN_RAG_CONFIDENCE_THRESHOLD, settings.resolved_crag_lower_threshold
@@ -102,8 +106,11 @@ async def main() -> int:
                 print(f"GAGAL [{'ood' if r.ood else 'jawab'}] {r.question} -> yakin={decide(r, up, low)[0]} top={top}")
     print("\n5 terbaik:")
     for r in rec["top5"]:
-        print(f"  atas={r['upper']:.2f} bawah={r['lower']:.2f}  hit={r['hit']:.2f} abstain={r['abstain']:.2f} seimbang={r['balanced']:.2f}")
+        print(f"  atas={r['upper']:.2f} bawah={r['lower']:.2f}  hit={r['hit']:.2f} abstain={r['abstain']:.2f} seimbang={r['balanced']:.2f} salah={r['wrong']:.2f}")
     b = rec["best"]
+    if b is None:
+        print(f"\nTidak ada konfigurasi dengan jawaban salah <= {args.max_wrong}. Jangan memaksa ambang: perbaiki retrieval atau perbesar set.")
+        return 1
     print(f"\n{rec['plateau_size']} konfigurasi setara terbaik; rekomendasi = pusat dataran itu.")
     print(f"Rekomendasi untuk .env:\n  MIN_RAG_CONFIDENCE_THRESHOLD={b['upper']:.2f}\n  CRAG_LOWER_THRESHOLD={b['lower']:.2f}")
     if len(records) < 25:

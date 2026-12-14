@@ -5,6 +5,7 @@ berisi pertanyaan + potongan bukti (bukan dokumennya), setiap pertanyaan bisa di
 menyertakan ketidakstabilan jawaban (model kecil sering membalik jawaban antar-run walau retrieval sama).
 """
 import json
+import math
 import re
 import statistics
 from dataclasses import dataclass, field
@@ -63,6 +64,25 @@ def match_evidence(text: str, items: List[str]) -> bool:
     return False
 
 
+KINDS = ("answerable", "near_miss", "far_ood")
+
+
+def wilson_interval(k: float, n: int, z: float = 1.96) -> tuple:
+    """Selang kepercayaan Wilson (95% bawaan) untuk proporsi k/n. Tanpa data (n=0) mengembalikan (0, 1): tidak informatif."""
+    if n <= 0:
+        return (0.0, 1.0)
+    p = k / n
+    denom = 1 + z * z / n
+    centre = p + z * z / (2 * n)
+    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (max(0.0, (centre - margin) / denom), min(1.0, (centre + margin) / denom))
+
+
+def _ci(k: float, n: int) -> List[float]:
+    lo, hi = wilson_interval(k, n)
+    return [round(lo, 3), round(hi, 3)]
+
+
 @dataclass
 class Question:
     q: str
@@ -70,6 +90,12 @@ class Question:
     doc: str = ""
     ood: bool = False
     category: str = ""
+    kind: str = ""  # answerable | near_miss | far_ood; kosong = turunan dari `ood`
+    page: Optional[int] = None
+
+    @property
+    def effective_kind(self) -> str:
+        return self.kind or ("far_ood" if self.ood else "answerable")
 
 
 @dataclass
@@ -85,8 +111,16 @@ def load_golden(path: Path) -> Golden:
         raise ValueError("golden harus objek dengan kunci 'name', 'docs', 'questions'")
     questions = []
     for i, raw in enumerate(data["questions"]):
+        kind = raw.get("kind") or ""
+        if kind and kind not in KINDS:
+            raise ValueError(f"pertanyaan #{i}: kind '{kind}' tidak dikenal (harus salah satu dari {', '.join(KINDS)})")
+        if kind == "answerable" and raw.get("ood"):
+            raise ValueError(f"pertanyaan #{i}: kind 'answerable' bertentangan dengan ood: true")
+        ood = bool(raw.get("ood")) or kind in ("near_miss", "far_ood")
+        page = raw.get("page")
         q = Question(q=raw.get("q", ""), any=list(raw.get("any") or []), doc=raw.get("doc", ""),
-                     ood=bool(raw.get("ood")), category=raw.get("category", ""))
+                     ood=ood, category=raw.get("category", ""), kind=kind or ("far_ood" if ood else "answerable"),
+                     page=page if isinstance(page, int) else None)
         if not q.q.strip():
             raise ValueError(f"pertanyaan #{i} kosong")
         if not q.ood and not q.any:
@@ -135,6 +169,49 @@ def gate_summary(questions: List[Question], runs: List[List[Dict[str, Any]]]) ->
     return out
 
 
+def _by_kind(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Dict[str, Any]:
+    """Per jenis butir: untuk pertanyaan tanpa jawaban, berapa yang ditolak (dengan selang); untuk yang terjawab, berapa benar."""
+    out: Dict[str, Any] = {}
+    for kind in KINDS:
+        idx = [i for i, q in enumerate(questions) if q.effective_kind == kind]
+        if not idx:
+            continue
+        k = sum(bool(run[i]["answer_ok"]) for run in runs for i in idx)
+        n = len(idx) * len(runs)
+        key = "answers" if kind == "answerable" else "refused"
+        out[kind] = {"n": len(idx), key: round(k / len(runs), 3), "ci": _ci(k, n)}
+    return out
+
+
+def _refusal_data(runs: List[List[Dict[str, Any]]]) -> bool:
+    return bool(runs) and all("refused" in r for run in runs for r in run)
+
+
+def _answered_wrong(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
+    """Dari jawaban yang diberikan (tidak ditolak), berapa yang salah. Jawaban atas pertanyaan tanpa jawaban selalu salah.
+    None bila hasil lama tidak mencatat penolakan: lebih baik tidak melapor daripada menebak."""
+    if not _refusal_data(runs):
+        return None
+    n = wrong = 0
+    for run in runs:
+        for q, r in zip(questions, run):
+            if r["refused"]:
+                continue
+            n += 1
+            if q.ood or not r["answer_ok"]:
+                wrong += 1
+    return {"n": n, "wrong": wrong, "wrong_rate": round(wrong / n, 3) if n else 0.0, "ci": _ci(wrong, n)}
+
+
+def _false_refusal(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
+    """Pertanyaan yang punya jawaban tetapi ditolak."""
+    if not _refusal_data(runs):
+        return None
+    pairs = [(q, r) for run in runs for q, r in zip(questions, run) if not q.ood]
+    k = sum(bool(r["refused"]) for _, r in pairs)
+    return {"n": len(pairs) // len(runs), "refused": round(k / len(runs), 3), "ci": _ci(k, len(pairs))}
+
+
 def summarize(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Dict[str, Any]:
     """`runs[r][i]` = hasil run ke-r untuk pertanyaan ke-i (kunci retrieval_ok, answer_ok, ms, ...)."""
     n_runs = len(runs)
@@ -143,7 +220,7 @@ def summarize(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Di
         rs = [run[i] for run in runs]
         ans = [bool(r["answer_ok"]) for r in rs]
         per_question.append({
-            "q": q.q, "doc": q.doc, "ood": q.ood, "category": q.category,
+            "q": q.q, "doc": q.doc, "ood": q.ood, "category": q.category, "kind": q.effective_kind,
             "retrieval_rate": sum(bool(r["retrieval_ok"]) for r in rs) / n_runs,
             "answer_rate": sum(ans) / n_runs,
             "unstable": 0 < sum(ans) < n_runs,
@@ -166,6 +243,9 @@ def summarize(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Di
         by_doc[d] = agg([p for p in normal if p["doc"] == d])
     ms = [r["ms"] for run in runs for r in run if "ms" in r]
     return {
+        "by_kind": _by_kind(questions, runs),
+        "answered": _answered_wrong(questions, runs),
+        "false_refusal": _false_refusal(questions, runs),
         "gate": gate_summary(questions, runs),
         "runs": n_runs,
         "overall": agg(normal),
