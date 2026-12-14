@@ -36,7 +36,8 @@
    "doc": "bn553-2017.pdf",
    "page": 25,
    "evidence_quote": "hierarchical steps, graphic atau flowchart",
-   "reviewed": false
+   "reviewed": false,
+   "ai_weak_key": true
   },
   {
    "q": "Apa kode proses bisnis untuk pelaksanaan pemutakhiran data kepegawaian?",
@@ -138,7 +139,8 @@
    "doc": "jnteti_emosi_2024.pdf",
    "page": 3,
    "evidence_quote": "Beberapa contoh algoritma dari konsep pembelajaran terawasi adalah NB, KNN, dan LR.",
-   "reviewed": false
+   "reviewed": false,
+   "ai_weak_key": true
   },
   {
    "q": "Berapa besar ekuitas akhir tahun 2023?",
@@ -357,7 +359,8 @@
    "page": 6,
    "evidence_quote": "Serang,16 Februari 2024",
    "reviewed": false,
-   "ai_confidence": "low"
+   "ai_confidence": "low",
+   "ai_note": "kunci tidak ada di teks lapisan PDF (pdfplumber); kemungkinan hasil OCR halaman gambar. Cek langsung di PDF halaman 6."
   },
   {
    "q": "Apa kepanjangan dari istilah 'BSBL'?",
@@ -401,7 +404,8 @@
    "doc": "untirta_blu_lk_2023.pdf",
    "page": 2,
    "evidence_quote": "Izin Usaha Kepmenkeu No.309/KM.1/2020",
-   "reviewed": false
+   "reviewed": false,
+   "ai_note": "kunci tidak ada di teks lapisan PDF (pdfplumber); kemungkinan hasil OCR halaman gambar. Cek langsung di PDF halaman 2."
   },
   {
    "q": "Berapa tahun berlakunya Undang-undang Nomor 2 tentang Metrologi Legal?",
