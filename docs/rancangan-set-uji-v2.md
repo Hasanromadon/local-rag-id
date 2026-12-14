@@ -134,10 +134,15 @@ Satu laporan per konfigurasi, dihitung terpisah untuk dev dan test, semuanya den
    (apa pun jawaban atas pertanyaan tanpa jawaban adalah salah).
 4. **Kurva operasi**: salah-tolak lawan salah-jawab-yakin untuk grid (atas, bawah), bukan satu titik. Rekomendasi ambang
    dipilih dari kurva dengan batas salah-jawab-yakin yang ditetapkan lebih dulu, bukan dari rata-rata dua laju.
-5. **Skor top-1 pada jawaban salah**: berapa jawaban salah yang skor retrieval-nya di atas ambang. Menjawab apakah skor hanya
-   proksi untuk "ada yang mirip".
-6. **Sitasi**: untuk jawaban benar, apakah halaman yang dikutip sama dengan `page`, dan apakah teks halaman itu memuat butir
-   `any`. Jawaban benar dengan sitasi yang tidak memuat buktinya dilaporkan sebagai kegagalan sitasi.
+5. **Pemisahan skor antara jawaban benar dan salah** (bukan hitungan jawaban salah berskor tinggi): AUROC skor kepercayaan untuk
+   membedakan benar dari salah (termasuk jawaban atas `near_miss`), ditambah tumpang-tindih pita skornya. Bila jawaban salah berskor tinggi
+   berada di pita yang sama dengan jawaban benar berskor tinggi, tidak ada ambang pada skor itu yang bisa menyaringnya; perbaikannya
+   sinyal kedua, bukan ambang yang lebih rendah. Sekarang `gate_summary` hanya melapor rata-rata/min/maks per kelompok; AUROC belum ada.
+6. **Sitasi** sebagai antrean tinjauan, bukan pernyataan: untuk jawaban benar, tandai bila halaman yang dikutip bukan `page` atau
+   teksnya tidak memuat butir `any`. Tumpang-tindih leksikal adalah batas bawah dan akan menandai parafrase, jadi hasilnya dibaca manusia
+   pada subset yang ditandai; yang dilaporkan adalah jumlah yang ditandai dan jumlah yang terbukti salah setelah dibaca, bukan "gagal".
+7. **Ketelitian pada n kecil**: setiap laju salah-jawab dilaporkan bersama selangnya. Contoh (Wilson): 3 salah dari 30 jawaban = 10%,
+   selang 3,5-25,6% (asimetris, bukan ±11); 6 dari 60 = 10%, selang 4,7-20,1%. Laju yang paling penting juga yang paling butuh baris.
 
 ## Perubahan kode
 
