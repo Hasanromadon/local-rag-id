@@ -31,6 +31,40 @@ Selang 95% (Wilson) menurut ukuran, untuk gambaran daya:
 Target v2: **±150 pertanyaan**, dengan **≥ 60 di luar cakupan** (agar "tidak ada kebocoran" punya batas bawah ≈ 0,94 bila 60/60,
 dan perbedaan 10 poin antar konfigurasi mulai terbaca). Pertanyaan terjawab ±90.
 
+## Dokumen terpilih (diperiksa seperlunya: halaman, lapisan teks, jumlah tabel; isinya belum dibaca)
+
+Semua publik dan belum pernah masuk set golden mana pun. Berkas ada di folder uji lokal, tidak ikut repo.
+
+| Berkas | Jenis | Hal. | Sumber | Catatan |
+|---|---|---|---|---|
+| `uu8-1999.pdf` | Undang-undang (konsumen) | 54 | peraturan.go.id/files/uu8-1999.pdf | Lapisan teks ada, satu gambar per halaman (hasil pindai berteks) |
+| `kp53-1990.pdf` | Keppres (pasar modal) | 9 | peraturan.go.id/files/kp53-1990.pdf | Dokumen lama, teks dari OCR pihak ketiga |
+| `bn553-2017.pdf` | Permen, pedoman SOP (Kemendesa) | 32 | peraturan.go.id/files/bn553-2017.pdf | Peraturan tentang cara menyusun SOP |
+| `bn948-2017.pdf` | Permen, peta proses bisnis dan SOP (Kemenhub) | 60 | peraturan.go.id/files/bn948-2017.pdf | Panjang, memuat lampiran |
+| `kkp_sop006_2024.pdf` | SOP nyata (KKP) | 2 | jdih.kkp.go.id/uploads/posts/2024sop006.pdf | Tabel langkah SOP, lanskap |
+| `jogja_calk_2023.pdf` | Catatan atas laporan keuangan pemda | 33 | adminkeu.jogjakota.go.id (calk-2023-14042) | Banyak tabel angka (14 tabel pada 12 halaman pertama) |
+| `jnteti_emosi_2024.pdf` | Makalah jurnal (JNTETI) | 10 | journal.ugm.ac.id/v3/JNTETI/article/download/14440/5201 | Kandidat dua kolom, 6 tabel |
+| `sakti_2020.pdf` | Makalah jurnal (SAKTI) | 9 | e-journals.unmul.ac.id jsakti article 2681 | Kandidat dua kolom, 1 tabel |
+| `jateng_dispora_calk_2024.pdf` | CALK dinas, hasil pindai | 100 | dispora.jatengprov.go.id (CALK DISPORAPAR JATENG 2024) | **Tanpa lapisan teks** (0 karakter): jalur OCR; 11,9 MB, pakai sebagian halaman |
+| `esdm_ringkasan_lk_2023.pdf` | Ringkasan laporan keuangan (Kementerian ESDM, audited 2023) | 2 | esdm.go.id/assets/media/content/content-ringkasan-laporan-keuangan-2023-audited.pdf | Teks bersih, angka dalam narasi; pendek |
+| `kementan_lk_ba018_2023.pdf` | Laporan keuangan lengkap (Kementan, audited 2023) | 163 | ppid.pertanian.go.id/doc/1/LK BA 018 TAHUN 2023 AUDITED PUBLIK.pdf | **Campuran**: halaman laporan (LRA, neraca) berteks OCR yang rusak ("KEMENTERIAI\ PERTANIAN"), 6 halaman tanpa teks, CALK (sekitar halaman 25 ke atas) bersih. Kasus sulit, bukan tabel bersih |
+| `um_lk_2023.pdf` | Laporan keuangan PTN (Universitas Negeri Malang, audited 2023), format posisi keuangan | 40 | unduhan manual dari um.ac.id (LAPORAN-KEUANGAN-UNIVERSITAS-NEGERI-MALANG-TA-2023-AUDITED.pdf) | Teks bersih (3 halaman tanpa teks); tabel CALK borderless dengan angka terbaca (mis. hal. 37), tanpa tabel bergaris. Ini yang memenuhi kebutuhan laporan keuangan berteks |
+| `untirta_blu_lk_2023.pdf` | Laporan keuangan BLU (Untirta, audited 2023), format SAP | 30 | unduhan manual dari ft.untirta.ac.id (Laporan-Keuangan-Untirta-Audited-2023.pdf) | 5 halaman tanpa teks; tidak ada halaman neraca dengan angka terbaca lewat ekstraksi teks (kemungkinan halaman statemen berupa gambar): kasus OCR, belum dipastikan |
+
+Tertutup oleh unduhan manual (UM). Sebelum itu belum ada laporan keuangan **berlapisan teks bersih** dengan tabel yang terbaca. BI,
+Kemenkeu (DJPK), OJK dan BSI tidak bisa diunduh dari jaringan ini (koneksi terputus/waktu habis); CALK Berau 99 MB terlalu besar;
+situs Kemensos, Untirta dan Universitas Negeri Malang menjawab 403 (diblokir untuk unduhan otomatis; tidak dicoba dilewati) dan
+Unimed 404. Kementan paling dekat tetapi halaman statemennya berteks rusak. Bila perlu laporan yang bersih, unduh manual dari
+browser dan taruh di folder uji. `kp38-1990` (2 halaman) dibuang karena terlalu pendek.
+
+Pemeriksaan yang masih harus dilakukan manusia sebelum melabel: baca tiap berkas (apakah isinya memang memuat jenis fakta yang
+diharapkan), dan pastikan lisensi/penggunaannya wajar untuk dokumen peraturan dan laporan publik.
+
+## Status draf
+
+- `benchmarks/golden/draft_v2.json`: 63 butir (40 answerable, 23 near_miss) hasil saringan tinjauan model; reviewed=false. Mentah (70 + 29) disimpan di luar repo.
+- Belum ada: butir untuk jalur OCR, `far_ood` baru, dan dua kolom (hanya 5 butir).
+
 ## Komposisi
 
 Tiga jenis butir. Kolom `kind` baru; `ood: true` lama tetap dibaca sebagai `far_ood`.

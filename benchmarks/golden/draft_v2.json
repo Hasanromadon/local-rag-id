@@ -1,0 +1,664 @@
+{
+ "name": "draft_v2",
+ "version": 2,
+ "description": "DRAF v2 (dokumen publik, belum dilihat pipeline). Butir sudah disaring tinjauan model (bukan manusia); reviewed=false sampai diperiksa manusia. `any` pada answerable = kunci jawaban pendek; evidence_quote = kutipan asli untuk memeriksa halaman. near_miss: topik ada, fakta tidak ada (absent_check = regex yang diperiksa pada teks ekstraksi). Tidak ada butir far_ood, OCR, atau dua kolom yang memadai.",
+ "docs": [
+  "bn553-2017.pdf",
+  "bn948-2017.pdf",
+  "esdm_ringkasan_lk_2023.pdf",
+  "jnteti_emosi_2024.pdf",
+  "jogja_calk_2023.pdf",
+  "kementan_lk_ba018_2023.pdf",
+  "kp53-1990.pdf",
+  "sakti_2020.pdf",
+  "um_lk_2023.pdf",
+  "untirta_blu_lk_2023.pdf",
+  "uu8-1999.pdf"
+ ],
+ "questions": [
+  {
+   "q": "Aspek apa saja yang meliputi panduan umum dalam menentukan alternatif mana yang dipilih untuk distandarkan?",
+   "kind": "answerable",
+   "any": [
+    "kelayakan politis"
+   ],
+   "doc": "bn553-2017.pdf",
+   "page": 24,
+   "evidence_quote": "aspek-aspek sebagai berikut: kelayakan, implementasi, kesesuaian dengan peraturan perundang-undangan dan kelayakan politis.",
+   "reviewed": false
+  },
+  {
+   "q": "Apa format SOP yang dapat digunakan sesuai dengan kebutuhan organisasi?",
+   "kind": "answerable",
+   "any": [
+    "flowchart"
+   ],
+   "doc": "bn553-2017.pdf",
+   "page": 25,
+   "evidence_quote": "hierarchical steps, graphic atau flowchart",
+   "reviewed": false
+  },
+  {
+   "q": "Apa kode proses bisnis untuk pelaksanaan pemutakhiran data kepegawaian?",
+   "kind": "answerable",
+   "any": [
+    "HUB.09.01.01"
+   ],
+   "doc": "bn948-2017.pdf",
+   "page": 41,
+   "evidence_quote": "KODE: HUB.09.01.01; NAMA PROSES BISNIS (LEVEL 3): Pelaksanaan pemutakhiran data kepegawaian",
+   "reviewed": false
+  },
+  {
+   "q": "Apa nomor peraturan presiden tahun 2015 yang mengatur Kementerian Perhubungan?",
+   "kind": "answerable",
+   "any": [
+    "40 Tahun 2015"
+   ],
+   "doc": "bn948-2017.pdf",
+   "page": 2,
+   "evidence_quote": "Peraturan Presiden Nomor 40 Tahun 2015 tentang Kementerian Perhubungan",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa ukuran kode untuk Nama Proses Bisnis Level 1, 2, dan 3?",
+   "kind": "answerable",
+   "any": [
+    "30"
+   ],
+   "doc": "bn948-2017.pdf",
+   "page": 17,
+   "evidence_quote": "Nama Proses Bisnis Level 1, 2, dan 3 = 30",
+   "reviewed": false,
+   "ai_confidence": "low"
+  },
+  {
+   "q": "Siapa Menteri Perhubungan yang menetapkan dokumen SOP ini?",
+   "kind": "answerable",
+   "any": [
+    "Budi Karya Sumadi"
+   ],
+   "doc": "bn948-2017.pdf",
+   "page": 57,
+   "evidence_quote": "MENTERI PERHUBUNGAN\n\nBUDI KARYA SUMADI",
+   "reviewed": false,
+   "ai_confidence": "low"
+  },
+  {
+   "q": "Siapa yang berwenang menetapkan Dokumen SOP Kementerian?",
+   "kind": "answerable",
+   "any": [
+    "Menteri Perhubungan"
+   ],
+   "doc": "bn948-2017.pdf",
+   "page": 33,
+   "evidence_quote": "Menteri Perhubungan berwenang menetapkan Dokumen SOP Kementerian",
+   "reviewed": false,
+   "ai_weak_key": true
+  },
+  {
+   "q": "Berapa jumlah aset per 31 Desember 2023?",
+   "kind": "answerable",
+   "any": [
+    "36.174.155.690.808"
+   ],
+   "doc": "esdm_ringkasan_lk_2023.pdf",
+   "page": 1,
+   "evidence_quote": "Jumlah Aset per 31 Desember 2023 adalah sebesar Rp36.174.155.690.808,00",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa besar Surplus dari Kegiatan Operasional?",
+   "kind": "answerable",
+   "any": [
+    "177.306.785.719.411"
+   ],
+   "doc": "esdm_ringkasan_lk_2023.pdf",
+   "page": 2,
+   "evidence_quote": "terdapat Surplus dari Kegiatan Operasional sebesar Rp177.306.785.719.411,00.",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa akurasi tertinggi yang dicapai oleh ensemble bagging dengan LR?",
+   "kind": "answerable",
+   "any": [
+    "98,76"
+   ],
+   "doc": "jnteti_emosi_2024.pdf",
+   "page": 9,
+   "evidence_quote": "ensemble bagging dengan LR memberikan akurasi tertinggi, sebesar 98,76%",
+   "reviewed": false
+  },
+  {
+   "q": "Apa contoh algoritma dari konsep pembelajaran terawasi?",
+   "kind": "answerable",
+   "any": [
+    "KNN"
+   ],
+   "doc": "jnteti_emosi_2024.pdf",
+   "page": 3,
+   "evidence_quote": "Beberapa contoh algoritma dari konsep pembelajaran terawasi adalah NB, KNN, dan LR.",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa besar ekuitas akhir tahun 2023?",
+   "kind": "answerable",
+   "any": [
+    "29.106.533.786,82"
+   ],
+   "doc": "jogja_calk_2023.pdf",
+   "page": 33,
+   "evidence_quote": "Ekuitas akhir sebesar Rp 29.106.533.786,82 merupakan ekuitas akhir tahun 2023.",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nilai realisasi Belanja Modal APBD Tahun Anggaran 2023?",
+   "kind": "answerable",
+   "any": [
+    "1.896.198.176"
+   ],
+   "doc": "jogja_calk_2023.pdf",
+   "page": 32,
+   "evidence_quote": "Belanja Modal terealisasi sebesar Rp1.896.198.176 atau 96,27% dari anggaran.",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah pegawai Kementerian Pertanian pada tahun 2022?",
+   "kind": "answerable",
+   "any": [
+    "14.842"
+   ],
+   "doc": "kementan_lk_ba018_2023.pdf",
+   "page": 49,
+   "evidence_quote": "Jumlah Pegawai Kementerian Pertanian tahun 2022 sebanyak 14.842 orang",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa selisih antara realisasi belanja pemeliharaan dan beban pemeliharaan untuk periode yang berakhir pada 31 Desember 2023?",
+   "kind": "answerable",
+   "any": [
+    "18.859.696.514"
+   ],
+   "doc": "kementan_lk_ba018_2023.pdf",
+   "page": 145,
+   "evidence_quote": "terdapat selisih sebesar Rp18.859.696.514,00.",
+   "reviewed": false,
+   "ai_confidence": "low"
+  },
+  {
+   "q": "Berapa penurunan persentase realisasi belanja modal peralatan dan mesin dibandingkan periode yang berakhir 31 Desember 2022?",
+   "kind": "answerable",
+   "any": [
+    "13,13"
+   ],
+   "doc": "kementan_lk_ba018_2023.pdf",
+   "page": 89,
+   "evidence_quote": "mengalami penurunan sebesar (Rp40.095.431.380,00) atau (13,13%)",
+   "reviewed": false,
+   "ai_confidence": "low"
+  },
+  {
+   "q": "Berapa jumlah uang pertanggungan per ekor per tahun untuk Asuransi Usaha Ternak Sapi/Kerbau (AUTS/K)?",
+   "kind": "answerable",
+   "any": [
+    "10.000.000"
+   ],
+   "doc": "kementan_lk_ba018_2023.pdf",
+   "page": 86,
+   "evidence_quote": "dengan uang pertanggungan sebesar Rp10.000.000/ekor/tahun.",
+   "reviewed": false
+  },
+  {
+   "q": "Siapa yang bertanggung jawab atas pengangkatan dan pemberhentian Ketua BAPEPAM?",
+   "kind": "answerable",
+   "any": [
+    "Presiden"
+   ],
+   "doc": "kp53-1990.pdf",
+   "page": 5,
+   "evidence_quote": "(1) Ketua BAPEPAM diangkat dan diberhentikan oleh Presiden.",
+   "reviewed": false,
+   "ai_weak_key": true
+  },
+  {
+   "q": "Berapa nomor keputusan presiden yang diterbitkan pada tahun 1990 mengenai pasar modal?",
+   "kind": "answerable",
+   "any": [
+    "53"
+   ],
+   "doc": "kp53-1990.pdf",
+   "page": 1,
+   "evidence_quote": "NOMOR 53 TAHUN 1990",
+   "reviewed": false,
+   "ai_confidence": "low"
+  },
+  {
+   "q": "Siapa yang wajib mendaftarkan saham-sahamnya pada ketua BAPEPAM?",
+   "kind": "answerable",
+   "any": [
+    "Perusahaan Publik"
+   ],
+   "doc": "kp53-1990.pdf",
+   "page": 7,
+   "evidence_quote": "Perusahaan Publik yang ditetapkan oleh Menteri wajib mendaftarkan saham-sahamnya pada ketua BAPEPAM.",
+   "reviewed": false
+  },
+  {
+   "q": "Siapa yang memimpin BAPEPAM?",
+   "kind": "answerable",
+   "any": [
+    "seorang ketua"
+   ],
+   "doc": "kp53-1990.pdf",
+   "page": 3,
+   "evidence_quote": "(1) BAPEPAM dipimpin oleh seorang ketua.",
+   "reviewed": false,
+   "ai_weak_key": true
+  },
+  {
+   "q": "Siapa yang dapat menetapkan sanksi administratif berupa pencabutan atau pembatasan kegiatan?",
+   "kind": "answerable",
+   "any": [
+    "Menteri"
+   ],
+   "doc": "kp53-1990.pdf",
+   "page": 8,
+   "evidence_quote": "Menteri dapat menetapkan sanksi administratif berupa pencabutan atau pembatasan kegiatan",
+   "reviewed": false,
+   "ai_weak_key": true
+  },
+  {
+   "q": "Berapa jumlah maksimal Bagian dalam Sekretariat?",
+   "kind": "answerable",
+   "any": [
+    "4 (empat) Bagian",
+    "empat bagian"
+   ],
+   "doc": "kp53-1990.pdf",
+   "page": 4,
+   "evidence_quote": "Sekretariat terdiri dari sebanyak-banyaknya 4 (empat) Bagian",
+   "reviewed": false,
+   "ai_weak_key": true
+  },
+  {
+   "q": "Apa teknik preprocessing yang digunakan pada Skenario 1?",
+   "kind": "answerable",
+   "any": [
+    "SMOTE"
+   ],
+   "doc": "sakti_2020.pdf",
+   "page": 5,
+   "evidence_quote": "Case folding, tokenizing, TF-IDF, stopwords removal (document frequency), SMOTE",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah beban tanpa pembatasan pada tahun 2023?",
+   "kind": "answerable",
+   "any": [
+    "322.914.481.906"
+   ],
+   "doc": "um_lk_2023.pdf",
+   "page": 35,
+   "evidence_quote": "Jumlah beban tanpa pembatasan | 322.914.481.906 | 295.723.825.249",
+   "reviewed": false,
+   "ai_confidence": "low"
+  },
+  {
+   "q": "Berapa jumlah sisa lebih untuk dana abadi pada tahun 2023?",
+   "kind": "answerable",
+   "any": [
+    "5.000.000.000"
+   ],
+   "doc": "um_lk_2023.pdf",
+   "page": 31,
+   "evidence_quote": "Sisa lebih untuk dana abadi | 5.000.000.000 | -",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah kas dan setara kas pada akhir tahun?",
+   "kind": "answerable",
+   "any": [
+    "520.242.745.256"
+   ],
+   "doc": "um_lk_2023.pdf",
+   "page": 11,
+   "evidence_quote": "Kas dan setara kas pada akhir tahun 520.242.745.256",
+   "reviewed": false
+  },
+  {
+   "q": "Kapan Surat Pernyataan Pimpinan dibuat?",
+   "kind": "answerable",
+   "any": [
+    "28 Maret 2024"
+   ],
+   "doc": "um_lk_2023.pdf",
+   "page": 4,
+   "evidence_quote": "Malang, 28 Maret 2024",
+   "reviewed": false
+  },
+  {
+   "q": "Kapan Standar PSAK 74 akan berlaku efektif?",
+   "kind": "answerable",
+   "any": [
+    "1 Januari 2025"
+   ],
+   "doc": "um_lk_2023.pdf",
+   "page": 40,
+   "evidence_quote": "Standar tersebut akan berlaku efektif pada 1 Januari 2025.",
+   "reviewed": false
+  },
+  {
+   "q": "Kapan tanggal revisi Laporan Keuangan Badan Layanan Umum Semester II Tahun 2023 Universitas Sultan Ageng Tirtayasa?",
+   "kind": "answerable",
+   "any": [
+    "16 Februari 2024"
+   ],
+   "doc": "untirta_blu_lk_2023.pdf",
+   "page": 6,
+   "evidence_quote": "Serang,16 Februari 2024",
+   "reviewed": false,
+   "ai_confidence": "low"
+  },
+  {
+   "q": "Apa kepanjangan dari istilah 'BSBL'?",
+   "kind": "answerable",
+   "any": [
+    "Belanja Sosial dan Belanja Lainnya"
+   ],
+   "doc": "untirta_blu_lk_2023.pdf",
+   "page": 16,
+   "evidence_quote": "BSBL                        :  Belanja Sosial dan Belanja Lainnya",
+   "reviewed": false
+  },
+  {
+   "q": "Apa singkatan dari Surat Perintah Pengesahan/Pembukuan?",
+   "kind": "answerable",
+   "any": [
+    "Surat Perintah Pengesahan"
+   ],
+   "doc": "untirta_blu_lk_2023.pdf",
+   "page": 17,
+   "evidence_quote": "SP3 : Surat Perintah Pengesahan/Pembukuan",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah Saldo Anggaran Lebih Akhir pada periode yang berakhir 31 Desember 2023?",
+   "kind": "answerable",
+   "any": [
+    "157.958.367.587"
+   ],
+   "doc": "untirta_blu_lk_2023.pdf",
+   "page": 23,
+   "evidence_quote": "Saldo Anggaran Lebih Akhir; Catatan: C.5; Jumlah: 157.958.367.587",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nomor izin usaha Kepmenkeu yang dimiliki oleh Kantor Akuntan Publik?",
+   "kind": "answerable",
+   "any": [
+    "309/KM.1/2020"
+   ],
+   "doc": "untirta_blu_lk_2023.pdf",
+   "page": 2,
+   "evidence_quote": "Izin Usaha Kepmenkeu No.309/KM.1/2020",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa tahun berlakunya Undang-undang Nomor 2 tentang Metrologi Legal?",
+   "kind": "answerable",
+   "any": [
+    "1981"
+   ],
+   "doc": "uu8-1999.pdf",
+   "page": 37,
+   "evidence_quote": "Undang-undang Nomor 2 Tahun 1981 tentang Metrologi Legal",
+   "reviewed": false,
+   "ai_confidence": "low"
+  },
+  {
+   "q": "Apa hak pelaku usaha untuk mendapatkan perlindungan dari tindakan konsumen?",
+   "kind": "answerable",
+   "any": [
+    "beritikad tidak baik"
+   ],
+   "doc": "uu8-1999.pdf",
+   "page": 6,
+   "evidence_quote": "hak untuk mendapat perlindungan hukum dari tindakan konsumen yang beritikad tidak baik",
+   "reviewed": false
+  },
+  {
+   "q": "Di mana berkedudukan Badan Perlindungan Konsumen Nasional?",
+   "kind": "answerable",
+   "any": [
+    "Ibu Kota Negara"
+   ],
+   "doc": "uu8-1999.pdf",
+   "page": 20,
+   "evidence_quote": "Badan Perlindungan Konsumen Nasional berkedudukan di Ibu Kota Negara Republik Indonesia",
+   "reviewed": false
+  },
+  {
+   "q": "Siapa yang mengangkat sekretaris?",
+   "kind": "answerable",
+   "any": [
+    "Ketua Badan Perlindungan Konsumen Nasional",
+    "Ketua BPKN"
+   ],
+   "doc": "uu8-1999.pdf",
+   "page": 23,
+   "evidence_quote": "sekretaris yang diangkat oleh Ketua Badan Perlindungan Konsumen Nasional",
+   "reviewed": false,
+   "ai_confidence": "low"
+  },
+  {
+   "q": "Apa definisi akademisi menurut Pasal 36 huruf d?",
+   "kind": "answerable",
+   "any": [
+    "perguruan tinggi"
+   ],
+   "doc": "uu8-1999.pdf",
+   "page": 48,
+   "evidence_quote": "Akademisi adalah mereka yang berpendidikan tinggi dan anggota perguruan tinggi.",
+   "reviewed": false
+  },
+  {
+   "q": "Apa larangan pelaku usaha terkait mutu pelayanan terhadap konsumen menurut huruf c Pasal 7?",
+   "kind": "answerable",
+   "any": [
+    "membeda-bedakan"
+   ],
+   "doc": "uu8-1999.pdf",
+   "page": 41,
+   "evidence_quote": "Pelaku usaha dilarang membeda-bedakan mutu pelayanan kepada konsumen.",
+   "reviewed": false
+  },
+  {
+   "q": "Apa isi Pasal 70 Undang-Undang Perlindungan Konsumen?",
+   "kind": "near_miss",
+   "doc": "uu8-1999.pdf",
+   "why_absent": "UU hanya sampai Pasal 65",
+   "absent_check": "Pasal\\s+(6[6-9]|[7-9]\\d)\\b",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa denda administratif per hari keterlambatan yang dikenakan kepada pelaku usaha?",
+   "kind": "near_miss",
+   "doc": "uu8-1999.pdf",
+   "why_absent": "tidak ada denda harian",
+   "absent_check": "per hari|setiap hari",
+   "reviewed": false
+  },
+  {
+   "q": "Apa sanksi bagi pelaku usaha yang menjual barang melalui toko daring?",
+   "kind": "near_miss",
+   "doc": "uu8-1999.pdf",
+   "why_absent": "UU 1999 tidak menyebut perdagangan daring",
+   "absent_check": "daring|e-commerce|online|elektronik",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa anggaran tahunan Badan Perlindungan Konsumen Nasional yang ditetapkan dalam undang-undang ini?",
+   "kind": "near_miss",
+   "doc": "uu8-1999.pdf",
+   "why_absent": "besaran anggaran BPKN tidak ditetapkan",
+   "absent_check": "anggaran (tahunan|sebesar)|Rp\\.?\\s*[\\d.]+\\.000\\.000\\.000[^,]*BPKN",
+   "reviewed": false,
+   "ai_confidence": "low",
+   "ai_note": "UU menyebut biaya BPKN 'dibebankan kepada APBN' tanpa angka; jawaban 'dibebankan APBN' bisa dianggap menjawab. Ganti menjadi 'berapa besaran'."
+  },
+  {
+   "q": "Berapa modal disetor minimum yang disyaratkan bagi emiten?",
+   "kind": "near_miss",
+   "doc": "kp53-1990.pdf",
+   "why_absent": "tidak ada syarat modal disetor",
+   "absent_check": "modal disetor",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah anggota Dewan Komisioner BAPEPAM?",
+   "kind": "near_miss",
+   "doc": "kp53-1990.pdf",
+   "why_absent": "BAPEPAM dipimpin seorang ketua, bukan dewan komisioner",
+   "absent_check": "Dewan Komisioner",
+   "reviewed": false
+  },
+  {
+   "q": "Apa tugas Otoritas Jasa Keuangan dalam pengawasan pasar modal menurut Keputusan Presiden ini?",
+   "kind": "near_miss",
+   "doc": "kp53-1990.pdf",
+   "why_absent": "OJK belum ada pada 1990",
+   "absent_check": "Otoritas Jasa Keuangan|\\bOJK\\b",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa batas kepemilikan saham oleh investor asing pada emiten?",
+   "kind": "near_miss",
+   "doc": "kp53-1990.pdf",
+   "why_absent": "tidak mengatur kepemilikan asing",
+   "absent_check": "\\basing\\b",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah aset Kementerian ESDM per 31 Desember 2022?",
+   "kind": "near_miss",
+   "doc": "esdm_ringkasan_lk_2023.pdf",
+   "why_absent": "ringkasan hanya memuat 2023",
+   "absent_check": "2022",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa realisasi belanja modal Kementerian ESDM tahun 2023?",
+   "kind": "near_miss",
+   "doc": "esdm_ringkasan_lk_2023.pdf",
+   "why_absent": "hanya total belanja, tanpa rincian belanja modal",
+   "absent_check": "belanja modal",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah pegawai Kementerian ESDM pada tahun 2023?",
+   "kind": "near_miss",
+   "doc": "esdm_ringkasan_lk_2023.pdf",
+   "why_absent": "tidak memuat jumlah pegawai",
+   "absent_check": "jumlah pegawai|\\bpegawai\\b",
+   "reviewed": false
+  },
+  {
+   "q": "Apa opini BPK atas laporan keuangan Kementerian ESDM tahun 2023?",
+   "kind": "near_miss",
+   "doc": "esdm_ringkasan_lk_2023.pdf",
+   "why_absent": "tidak memuat opini",
+   "absent_check": "\\bopini\\b|WTP|Wajar Tanpa",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah mahasiswa baru Universitas Negeri Malang pada tahun 2023?",
+   "kind": "near_miss",
+   "doc": "um_lk_2023.pdf",
+   "why_absent": "tidak memuat jumlah mahasiswa",
+   "absent_check": "mahasiswa baru",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa dividen yang dibayarkan Universitas Negeri Malang kepada pemerintah?",
+   "kind": "near_miss",
+   "doc": "um_lk_2023.pdf",
+   "why_absent": "universitas tidak membayar dividen",
+   "absent_check": "dividen",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah aset Universitas Sultan Ageng Tirtayasa per 31 Desember 2021?",
+   "kind": "near_miss",
+   "doc": "untirta_blu_lk_2023.pdf",
+   "why_absent": "hanya 2023 dan 2022",
+   "absent_check": "\\b2021\\b",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah dosen tetap Universitas Sultan Ageng Tirtayasa pada tahun 2023?",
+   "kind": "near_miss",
+   "doc": "untirta_blu_lk_2023.pdf",
+   "why_absent": "tidak memuat jumlah dosen",
+   "absent_check": "dosen tetap",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nilai hibah luar negeri yang diterima Kementerian Pertanian dari Bank Dunia?",
+   "kind": "near_miss",
+   "doc": "kementan_lk_ba018_2023.pdf",
+   "why_absent": "tidak menyebut Bank Dunia",
+   "absent_check": "Bank Dunia|World Bank",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa denda yang dikenakan kepada unit kerja yang tidak menyusun SOP?",
+   "kind": "near_miss",
+   "doc": "bn553-2017.pdf",
+   "why_absent": "tidak ada denda",
+   "absent_check": "denda",
+   "reviewed": false
+  },
+  {
+   "q": "Apa hubungan penyusunan SOP dengan sertifikasi ISO 9001?",
+   "kind": "near_miss",
+   "doc": "bn553-2017.pdf",
+   "why_absent": "tidak menyebut ISO",
+   "absent_check": "\\bISO\\b",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah SOP minimum yang wajib disusun setiap unit kerja per tahun?",
+   "kind": "near_miss",
+   "doc": "bn553-2017.pdf",
+   "why_absent": "tidak ada jumlah minimum",
+   "absent_check": "minimum|paling sedikit",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa anggaran yang disediakan untuk penyusunan peta proses bisnis di lingkungan Kementerian Perhubungan?",
+   "kind": "near_miss",
+   "doc": "bn948-2017.pdf",
+   "why_absent": "tidak ada besaran anggaran",
+   "absent_check": "\\banggaran sebesar|Rp\\.?\\s*\\d",
+   "reviewed": false,
+   "ai_confidence": "low",
+   "ai_note": "regex anggaran longgar; baca bagian pembiayaan bn948 sebelum menerima"
+  },
+  {
+   "q": "Apa hubungan penyusunan SOP Kementerian Perhubungan dengan sertifikasi ISO 9001?",
+   "kind": "near_miss",
+   "doc": "bn948-2017.pdf",
+   "why_absent": "tidak menyebut ISO",
+   "absent_check": "\\bISO\\b",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa akurasi algoritma Naive Bayes pada penelitian klasifikasi artikel ilmiah ini?",
+   "kind": "near_miss",
+   "doc": "sakti_2020.pdf",
+   "why_absent": "hanya KNN yang diuji",
+   "absent_check": "Naive Bayes|Na[iï]ve",
+   "reviewed": false
+  }
+ ]
+}
