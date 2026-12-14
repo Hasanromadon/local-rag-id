@@ -115,6 +115,12 @@ def print_summary(golden, summary, show_failures: bool) -> None:
     a, fr = summary.get("answered"), summary.get("false_refusal")
     if a:
         print(f"jawaban salah dari yang dijawab: {a['wrong']} / {a['n']} ({a['wrong_rate']:.2f}, selang {a['ci'][0]:.2f}-{a['ci'][1]:.2f})")
+    sp = summary.get("separation")
+    if sp and sp.get("auroc") is not None:
+        print(f"pemisahan skor (AUROC) benar vs salah: {sp['auroc']:.2f} (selang {sp['ci'][0]:.2f}-{sp['ci'][1]:.2f}); "
+              f"jawaban salah di atas median skor benar: {sp['wrong_at_or_above_correct_median']:.2f} | {sp['note']}")
+    elif sp:
+        print(f"pemisahan skor (AUROC): tak terukur | {sp['note']}")
     if fr:
         print(f"pertanyaan berjawaban yang ditolak: {fr['refused']} / {fr['n']} (selang {fr['ci'][0]:.2f}-{fr['ci'][1]:.2f})")
     g = summary.get("gate") or {}

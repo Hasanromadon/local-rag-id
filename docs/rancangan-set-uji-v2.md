@@ -137,7 +137,9 @@ Satu laporan per konfigurasi, dihitung terpisah untuk dev dan test, semuanya den
 5. **Pemisahan skor antara jawaban benar dan salah** (bukan hitungan jawaban salah berskor tinggi): AUROC skor kepercayaan untuk
    membedakan benar dari salah (termasuk jawaban atas `near_miss`), ditambah tumpang-tindih pita skornya. Bila jawaban salah berskor tinggi
    berada di pita yang sama dengan jawaban benar berskor tinggi, tidak ada ambang pada skor itu yang bisa menyaringnya; perbaikannya
-   sinyal kedua, bukan ambang yang lebih rendah. Sekarang `gate_summary` hanya melapor rata-rata/min/maks per kelompok; AUROC belum ada.
+   sinyal kedua, bukan ambang yang lebih rendah. Sudah ada di laporan benchmark (`separation`): AUROC, selang bootstrap bersemai tetap, dan porsi jawaban salah yang skornya di atas median
+   skor jawaban benar. Pada pemisahan sempurna selang bootstrap menyempit ke (1,1) dan ditandai `ci_degenerate`; baca n-nya. Dihitung hanya
+   di antara jawaban yang dilepas (tidak ditolak) dan hanya untuk run yang mencatat penolakan dan skor.
 6. **Sitasi** sebagai antrean tinjauan, bukan pernyataan: untuk jawaban benar, tandai bila halaman yang dikutip bukan `page` atau
    teksnya tidak memuat butir `any`. Tumpang-tindih leksikal adalah batas bawah dan akan menandai parafrase, jadi hasilnya dibaca manusia
    pada subset yang ditandai; yang dilaporkan adalah jumlah yang ditandai dan jumlah yang terbukti salah setelah dibaca, bukan "gagal".

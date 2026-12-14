@@ -6,6 +6,7 @@ menyertakan ketidakstabilan jawaban (model kecil sering membalik jawaban antar-r
 """
 import json
 import math
+import random
 import re
 import statistics
 from dataclasses import dataclass, field
@@ -169,6 +170,56 @@ def gate_summary(questions: List[Question], runs: List[List[Dict[str, Any]]]) ->
     return out
 
 
+def auroc(positives: List[float], negatives: List[float]) -> Optional[float]:
+    """Peluang skor acak dari `positives` lebih tinggi daripada dari `negatives` (seri dihitung setengah). None bila salah satu kosong.
+    0,5 = skor tidak memisahkan sama sekali; 1,0 = pemisahan sempurna."""
+    if not positives or not negatives:
+        return None
+    wins = sum(1.0 if p > n else 0.5 if p == n else 0.0 for p in positives for n in negatives)
+    return wins / (len(positives) * len(negatives))
+
+
+def _bootstrap_ci(pos: List[float], neg: List[float], rounds: int = 500) -> List[float]:
+    rng = random.Random(0)  # tetap: laporan yang sama untuk data yang sama
+    vals = sorted(
+        auroc([rng.choice(pos) for _ in pos], [rng.choice(neg) for _ in neg]) for _ in range(rounds)
+    )
+    return [round(vals[int(0.025 * (rounds - 1))], 3), round(vals[int(0.975 * (rounds - 1))], 3)]
+
+
+def separation(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
+    """Seberapa baik skor kepercayaan memisahkan jawaban benar dari jawaban salah, di antara jawaban yang dilepas (tidak ditolak).
+
+    Salah = pertanyaan berjawaban yang dijawab keliru, atau pertanyaan tanpa jawaban (near_miss/far_ood) yang tetap dijawab. Bila jawaban
+    salah berskor tinggi berada di pita yang sama dengan jawaban benar, tidak ada ambang pada skor ini yang bisa menyaringnya dan
+    yang dibutuhkan adalah sinyal kedua. None bila hasil tidak mencatat penolakan atau skor."""
+    if not _refusal_data(runs):
+        return None
+    right: List[float] = []
+    wrong: List[float] = []
+    for run in runs:
+        for q, r in zip(questions, run):
+            c = r.get("confidence")
+            if r["refused"] or c is None:
+                continue
+            (wrong if (q.ood or not r["answer_ok"]) else right).append(float(c))
+    out: Dict[str, Any] = {"n_correct": len(right), "n_wrong": len(wrong)}
+    score = auroc(right, wrong)
+    if score is None:
+        return {**out, "auroc": None, "ci": None, "ci_degenerate": False, "wrong_at_or_above_correct_median": None,
+                "note": "salah satu kelompok kosong (tidak ada jawaban benar atau tidak ada jawaban salah yang dilepas): pemisahan tak terukur"}
+    ci = _bootstrap_ci(right, wrong)
+    degenerate = ci[0] == ci[1]
+    med = statistics.median(right)
+    out.update({
+        "auroc": round(score, 3), "ci": ci, "ci_degenerate": degenerate,
+        "wrong_at_or_above_correct_median": round(sum(w >= med for w in wrong) / len(wrong), 3),
+        "note": (f"tanpa tumpang-tindih pada sampel (n={len(right)} benar, {len(wrong)} salah); selang bootstrap tidak informatif, baca n"
+                 if degenerate else f"n={len(right)} benar, {len(wrong)} salah; 0,5 = skor tak memisahkan, 1,0 = sempurna"),
+    })
+    return out
+
+
 def _by_kind(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Dict[str, Any]:
     """Per jenis butir: untuk pertanyaan tanpa jawaban, berapa yang ditolak (dengan selang); untuk yang terjawab, berapa benar."""
     out: Dict[str, Any] = {}
@@ -245,6 +296,7 @@ def summarize(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Di
     return {
         "by_kind": _by_kind(questions, runs),
         "answered": _answered_wrong(questions, runs),
+        "separation": separation(questions, runs),
         "false_refusal": _false_refusal(questions, runs),
         "gate": gate_summary(questions, runs),
         "runs": n_runs,
