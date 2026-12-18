@@ -9,6 +9,10 @@ from typing import Optional
 import numpy as np
 
 
+# Piksel tergelap di dalam sel harus lebih gelap dari ini agar dianggap ada goresan simbol.
+MAX_STROKE_LEVEL = 110
+
+
 def detect_cell_symbol(cell_crop: np.ndarray) -> Optional[str]:
     """Mendeteksi apakah potongan gambar sel memuat simbol flowchart (kotak proses atau belah ketupat keputusan).
 
@@ -43,6 +47,11 @@ def detect_cell_symbol(cell_crop: np.ndarray) -> Optional[str]:
     if ih < 8 or iw < 8:
         return None
 
+    # Simbol alur digambar dengan goresan gelap. Tanpa ini Otsu memisah dua tingkat abu-abu mana pun
+    # (noise pindai, pita header) menjadi "bentuk" dan sel tabel pindai dipenuhi simbol palsu.
+    if int(inner.min()) > MAX_STROKE_LEVEL:
+        return None
+
     # Binarization
     _, bw = cv2.threshold(inner, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
 
@@ -64,6 +73,11 @@ def detect_cell_symbol(cell_crop: np.ndarray) -> Optional[str]:
 
         x, y, cw, ch = cv2.boundingRect(cnt)
         if cw < 8 or ch < 8:
+            continue
+
+        # Simbol berada di dalam sel dengan ruang kosong di sekelilingnya; bentuk yang menempel di
+        # tepi adalah garis batas atau sisa sel tetangga.
+        if x <= 1 or y <= 1 or x + cw >= iw - 1 or y + ch >= ih - 1:
             continue
 
         # Aproksimasi poligon
