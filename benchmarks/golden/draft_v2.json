@@ -1,11 +1,12 @@
 {
  "name": "draft_v2",
  "version": 2,
- "description": "DRAF v2 (dokumen publik, belum dilihat pipeline). Butir sudah disaring tinjauan model (bukan manusia); reviewed=false sampai diperiksa manusia. `any` pada answerable = kunci jawaban pendek; evidence_quote = kutipan asli untuk memeriksa halaman. near_miss: topik ada, fakta tidak ada (absent_check = regex yang diperiksa pada teks ekstraksi). Tidak ada butir far_ood, OCR, atau dua kolom yang memadai.",
+ "description": "DRAF v2 (dokumen publik, belum dilihat pipeline). Butir sudah disaring tinjauan model (bukan manusia); reviewed=false sampai diperiksa manusia. `any` pada answerable = kunci jawaban pendek; evidence_quote = kutipan asli untuk memeriksa halaman. near_miss: topik ada, fakta tidak ada (absent_check = regex yang diperiksa pada teks ekstraksi). far_ood (24) dan OCR (7, hanya halaman 3-14 CALK Jateng) sudah ada; dua kolom masih hanya 5 butir.",
  "docs": [
   "bn553-2017.pdf",
   "bn948-2017.pdf",
   "esdm_ringkasan_lk_2023.pdf",
+  "jateng_dispora_calk_2024.pdf",
   "jnteti_emosi_2024.pdf",
   "jogja_calk_2023.pdf",
   "kementan_lk_ba018_2023.pdf",
@@ -662,6 +663,210 @@
    "doc": "sakti_2020.pdf",
    "why_absent": "hanya KNN yang diuji",
    "absent_check": "Naive Bayes|Na[iï]ve",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah aset lancar Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
+   "kind": "answerable",
+   "any": [
+    "437.612.467,56"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 8,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah aset lancar Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2023?",
+   "kind": "answerable",
+   "any": [
+    "1.064.458.203,43"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 8,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah ekuitas Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
+   "kind": "answerable",
+   "any": [
+    "837.403.679.701,11"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 11,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah ekuitas Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2023?",
+   "kind": "answerable",
+   "any": [
+    "915.818.176.349,29"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 11,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nilai persediaan Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
+   "kind": "answerable",
+   "any": [
+    "259.302.190,00"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 8,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nilai beban dibayar dimuka Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
+   "kind": "answerable",
+   "any": [
+    "178.310.277,56"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 8,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nilai ekuitas untuk dikonsolidasikan Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
+   "kind": "answerable",
+   "any": [
+    "319.892.037.324,00"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 11,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
+   "reviewed": false
+  },
+  {
+   "q": "Bagaimana cara membuat nasi goreng kampung yang enak?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Siapa yang memenangkan Piala Dunia FIFA tahun 2022?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Apa ibu kota negara Australia?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jarak rata-rata antara Bumi dan Bulan?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Bagaimana cara menanam cabai di polybag?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Apa gejala umum penyakit demam berdarah dengue?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Siapa penulis novel Laskar Pelangi?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Apa perbedaan antara mitokondria dan kloroplas?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Bagaimana cara menginstal Python di Windows?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa kecepatan cahaya dalam ruang hampa?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Apa resep rendang daging sapi yang autentik?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Kapan Indonesia memproklamasikan kemerdekaannya?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Bagaimana cara merawat kucing yang baru melahirkan?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Apa rumus luas lingkaran?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Siapa pelukis Mona Lisa?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Bagaimana cara mengganti ban sepeda motor yang bocor?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Apa bahan utama pembuatan tempe?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa jumlah planet di tata surya?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Bagaimana cara menyetel gitar akustik?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Apa penyebab terjadinya gerhana matahari?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Bagaimana cara memperpanjang SIM A yang sudah habis masa berlakunya?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Apa manfaat olahraga renang bagi kesehatan jantung?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Siapa presiden pertama Amerika Serikat?",
+   "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Bagaimana cara membuat roti tawar di rumah tanpa oven?",
+   "kind": "far_ood",
    "reviewed": false
   }
  ]

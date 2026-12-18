@@ -63,7 +63,10 @@ diharapkan), dan pastikan lisensi/penggunaannya wajar untuk dokumen peraturan da
 ## Status draf
 
 - `benchmarks/golden/draft_v2.json`: 63 butir (40 answerable, 23 near_miss) hasil saringan tinjauan model; reviewed=false. Mentah (70 + 29) disimpan di luar repo.
-- Belum ada: butir untuk jalur OCR, `far_ood` baru, dan dua kolom (hanya 5 butir).
+- Ditambah 24 butir `far_ood` (tak ada kata kuncinya di 12 dokumen) dan 7 butir OCR (CALK Jateng hal. 3-14; nilai dicocokkan dengan gambar halaman oleh model, bukan manusia). Total draf: 94 (47 answerable, 23 near_miss, 24 far_ood).
+- Hasil generator pada halaman pindai itu: 8 butir lolos validasi mesin, tetapi pada pemeriksaan hanya sekitar 1 yang layak (kunci salah kolom, rujukan 'kolom 5', bukti `[Aktif]`). Jadi butir OCR ditulis dari nilai yang diverifikasi pada gambar, bukan dari generator.
+- Temuan pipeline: teks hasil parser halaman pindai bertabel bergaris berisi `[Aktif]` (dari `sop_swimlane_detector`) dan kata menyatu; belum diperbaiki.
+- Belum ada: butir dua kolom yang memadai (hanya 5).
 
 ## Komposisi
 
