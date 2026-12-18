@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.services.rag.benchmark import compare, load_golden, score_question, summarize  # noqa: E402
+from app.services.rag.benchmark import citation_check, compare, load_golden, score_question, summarize  # noqa: E402
 
 
 def _git(*args: str) -> str:
@@ -80,9 +80,12 @@ async def run_benchmark(golden, docs_dir: Path, repeats: int, top_k: int, max_fi
                 resp, lat = await rag.query_rag(RAGQueryRequest(question=q.q, top_k=top_k))
                 ms = round((time.time() - t) * 1000)
             src = [s.content for s in (resp.sources or [])]
+            refs = [{"source": (s.metadata or {}).get("source"), "page": s.page, "content": s.content}
+                    for s in (resp.sources or [])]
             refused = is_refusal(normalize_not_found(resp.answer))
             return {**score_question(q, resp.answer, src, refused), "ms": ms, "n_src": len(src), "answer": resp.answer,
-                    "refused": refused, "confidence": getattr(lat, "confidence_score", None)}
+                    "refused": refused, "confidence": getattr(lat, "confidence_score", None),
+                    "citation": citation_check(q, refs)}
 
         for r in range(repeats):
             t_run = time.time()
@@ -123,6 +126,13 @@ def print_summary(golden, summary, show_failures: bool) -> None:
         print(f"pemisahan skor (AUROC): tak terukur | {sp['note']}")
     if fr:
         print(f"pertanyaan berjawaban yang ditolak: {fr['refused']} / {fr['n']} (selang {fr['ci'][0]:.2f}-{fr['ci'][1]:.2f})")
+    ci = summary.get("citations")
+    if ci:
+        print(f"sitasi (rujukan memuat halaman bukti, dari jawaban benar): {ci['page_ok']} / {ci['n']} "
+              f"(selang {ci['ci'][0]:.2f}-{ci['ci'][1]:.2f}); di peringkat 1: {ci['top1']}; ditandai untuk dibaca: {ci['flagged']}")
+        for row in ci["queue"][:8]:
+            print(f"  ? hal.{row['page']} {row['doc']} | {row['reason']} | {row['q'][:70]}")
+        print(f"  ({ci['note']})")
     g = summary.get("gate") or {}
     if g:
         print("gerbang (skor kepercayaan): " + "  ".join(f"{k}={v}" for k, v in g.items()))

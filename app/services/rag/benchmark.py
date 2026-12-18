@@ -263,6 +263,62 @@ def _false_refusal(questions: List[Question], runs: List[List[Dict[str, Any]]]) 
     return {"n": len(pairs) // len(runs), "refused": round(k / len(runs), 3), "ci": _ci(k, len(pairs))}
 
 
+def citation_check(q: Question, sources: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Periksa rujukan yang ditampilkan untuk satu pertanyaan. `sources` = [{source, page, content}] berurutan.
+
+    Rujukan dibuat sistem dari potongan peringkat atas, bukan dari klaim model: ini mengukur apakah
+    pengguna diberi halaman yang memuat bukti. None bila pertanyaan tak berjawaban atau tanpa `page`."""
+    if q.ood or q.effective_kind != "answerable" or q.page is None:
+        return None
+    same_doc = [s for s in sources if not q.doc or Path(str(s.get("source") or "")).name == Path(q.doc).name]
+    at_page = [s for s in same_doc if s.get("page") == q.page]
+    rank = next((i for i, s in enumerate(same_doc) if s.get("page") == q.page), None)
+    return {
+        "cited": [[s.get("source"), s.get("page")] for s in sources],
+        "page_rank": rank,
+        "page_ok": bool(at_page),
+        "page_text_ok": any(match_evidence(s.get("content") or "", q.any) for s in at_page),
+        "text_ok": any(match_evidence(s.get("content") or "", q.any) for s in same_doc),
+    }
+
+
+def _citation_reason(c: Dict[str, Any]) -> Optional[str]:
+    if not c["page_ok"]:
+        return "halaman bukti tidak ada di rujukan"
+    if not c["page_text_ok"]:
+        return "halaman ada, teks potongan tidak memuat kunci"
+    return None
+
+
+def citation_summary(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
+    """Antrean tinjauan sitasi atas jawaban yang benar. Bukan pernyataan salah/benar: tumpang-tindih leksikal adalah
+    batas bawah dan menandai parafrase, jadi subset yang ditandai dibaca manusia."""
+    n = page_ok = top1 = flagged = 0
+    queue: Dict[int, Dict[str, Any]] = {}
+    for run in runs:
+        for i, q in enumerate(questions):
+            r = run[i]
+            c = r.get("citation")
+            if not c or not r.get("answer_ok") or q.page is None:
+                continue
+            n += 1
+            page_ok += bool(c["page_ok"])
+            top1 += c.get("page_rank") == 0
+            reason = _citation_reason(c)
+            if reason:
+                flagged += 1
+                queue.setdefault(i, {"q": q.q, "doc": q.doc, "page": q.page, "cited": c["cited"][:6],
+                                     "reason": reason, "answer": (r.get("answer") or "")[:200]})
+    if not n:
+        return None
+    return {
+        "n": n, "page_ok": page_ok, "page_ok_rate": round(page_ok / n, 3), "ci": _ci(page_ok, n),
+        "top1": top1, "flagged": flagged, "queue": list(queue.values()),
+        "note": "rujukan dibuat sistem dari potongan peringkat atas, bukan klaim model; tanda adalah batas bawah "
+                "(parafrase dan tabel akan ikut tertandai), baca antreannya sebelum menyebutnya salah",
+    }
+
+
 def summarize(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Dict[str, Any]:
     """`runs[r][i]` = hasil run ke-r untuk pertanyaan ke-i (kunci retrieval_ok, answer_ok, ms, ...)."""
     n_runs = len(runs)
@@ -297,6 +353,7 @@ def summarize(questions: List[Question], runs: List[List[Dict[str, Any]]]) -> Di
         "by_kind": _by_kind(questions, runs),
         "answered": _answered_wrong(questions, runs),
         "separation": separation(questions, runs),
+        "citations": citation_summary(questions, runs),
         "false_refusal": _false_refusal(questions, runs),
         "gate": gate_summary(questions, runs),
         "runs": n_runs,

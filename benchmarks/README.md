@@ -53,6 +53,10 @@ yang belum pernah dilihat sebelum menyimpulkan bahwa suatu perubahan "lebih baik
   pertanyaan berjawaban yang ditolak. Dua yang terakhir hanya ada bila hasil mencatat penolakan (run baru).
 - Laporan juga memuat pemisahan skor (AUROC) antara jawaban benar dan salah di antara yang dilepas, dengan selang bootstrap dan porsi jawaban salah
   yang skornya di atas median jawaban benar. AUROC dekat 0,5 berarti skor tidak bisa menyaring kesalahan: perlu sinyal kedua, bukan ambang lain.
+- Laporan juga memuat sitasi sebagai antrean tinjauan (`citations`), hanya untuk butir `answerable` yang punya `page` dan dijawab benar:
+  berapa kali rujukan yang ditampilkan memuat halaman bukti, berapa di peringkat 1, dan daftar butir yang ditandai (halaman bukti tidak ada
+  di rujukan, atau halaman ada tetapi teks potongan tidak memuat kunci). Rujukan dibuat sistem dari potongan peringkat atas, bukan klaim
+  model, dan tumpang-tindih leksikal adalah batas bawah (parafrase dan tabel ikut tertandai): baca antreannya, jangan menyebut tanda itu "salah".
 - `scripts/calibrate_gate.py --max-wrong 0.05` memilih ambang di dalam batas jawaban salah dari yang dilepas gerbang, bukan dari rata-rata.
 - Tulis butir dari **teks mentah dokumen**, sebelum melihat keluaran pipeline.
 

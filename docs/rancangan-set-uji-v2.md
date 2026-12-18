@@ -146,13 +146,16 @@ Satu laporan per konfigurasi, dihitung terpisah untuk dev dan test, semuanya den
 6. **Sitasi** sebagai antrean tinjauan, bukan pernyataan: untuk jawaban benar, tandai bila halaman yang dikutip bukan `page` atau
    teksnya tidak memuat butir `any`. Tumpang-tindih leksikal adalah batas bawah dan akan menandai parafrase, jadi hasilnya dibaca manusia
    pada subset yang ditandai; yang dilaporkan adalah jumlah yang ditandai dan jumlah yang terbukti salah setelah dibaca, bukan "gagal".
+   Sudah ada di laporan benchmark (`citations`). Catatan dari kode: daftar "Rujukan" dibuat sistem dari semua potongan peringkat atas
+   (`build_source_references`), bukan dari yang dipakai model, sehingga metrik ini mengukur apakah pengguna diberi halaman bukti, bukan
+   ketepatan kutipan model. Yang belum ada: pembacaan manusia atas antrean dan hitungan "terbukti salah".
 7. **Ketelitian pada n kecil**: setiap laju salah-jawab dilaporkan bersama selangnya. Contoh (Wilson): 3 salah dari 30 jawaban = 10%,
    selang 3,5-25,6% (asimetris, bukan ±11); 6 dari 60 = 10%, selang 4,7-20,1%. Laju yang paling penting juga yang paling butuh baris.
 
 ## Perubahan kode
 
 Sudah dikerjakan: `kind`/`page` pada golden, selang Wilson, metrik per jenis, jawaban salah dari yang dijawab, salah-tolak, dan batas
-salah-jawab pada kalibrasi (`--max-wrong`). Belum: pemisahan dev/test, metrik sitasi, `generate_golden.py`.
+salah-jawab pada kalibrasi (`--max-wrong`), sitasi sebagai antrean tinjauan (`citations`). Belum: pemisahan dev/test, `generate_golden.py`.
 
 Rincian rencana semula:
 
