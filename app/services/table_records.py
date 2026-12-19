@@ -5,6 +5,8 @@ from typing import Dict, List, Optional
 
 _NUMERIC_RE = re.compile(r"^(?:Rp\.?\s*)?[\d.,\s%/\-]+$", re.IGNORECASE)
 _NOT_HEADER_RE = re.compile(r"^\(?[0-9A-Za-z]{1,3}[.)]\)?$|^[-=+*\u2022]$")
+_ROW_ID_RE = re.compile(r"^[A-Za-z]?\d{1,4}[A-Za-z]?$")
+_MIN_ID_ROWS = 3  # baris data minimal yang membuktikan sebuah kolom berisi urutan nomor baris
 
 
 @dataclass
@@ -27,6 +29,17 @@ def _is_header(cells: List[str]) -> bool:
     return (
         len(filled) >= 2 and len(filled) * 2 >= len(cells)
         and not any(_NUMERIC_RE.match(c) or _NOT_HEADER_RE.match(c) for c in filled)
+    )
+
+
+def _row_id_in_sequence(cleaned: List[str], id_hits: Dict[int, int]) -> bool:
+    """Sel nomor baris pada kolom yang sudah berisi urutan nomor: ini baris data, bukan header.
+
+    Pada pindaian, baris dengan nilai strip dan nomor salah baca ('86' -> 'B6') hanya berisi nomor dan label teks,
+    persis seperti header. Header palsu itu meracuni semua baris sesudahnya dan, lewat _Carry, halaman berikutnya."""
+    return any(
+        c and id_hits.get(i, 0) >= _MIN_ID_ROWS and _ROW_ID_RE.match(c)
+        for i, c in enumerate(cleaned)
     )
 
 
@@ -80,6 +93,7 @@ def rows_to_records(rows: List[List[Optional[str]]], carry: _Carry) -> List[str]
     repeated_header = carry.header
 
     pending_header: Optional[List[str]] = None
+    id_hits: Dict[int, int] = {}  # kolom -> jumlah baris data yang selnya berupa nomor baris
 
     for raw in rows:
         raw = list(raw) + [None] * (ncols - len(raw))
@@ -91,7 +105,7 @@ def rows_to_records(rows: List[List[Optional[str]]], carry: _Carry) -> List[str]
             continue  # baris judul tabel (satu sel gabungan selebar tabel)
 
         # Deteksi Header Bertingkat (Hierarchical Header) vs Single Header Normal
-        if carry.header is None:
+        if carry.header is None and not _row_id_in_sequence(cleaned, id_hits):
             if pending_header is None:
                 if _is_hierarchical_parent(cleaned, ncols):
                     pending_header = cleaned
@@ -118,6 +132,10 @@ def rows_to_records(rows: List[List[Optional[str]]], carry: _Carry) -> List[str]
         if carry.header is None and pending_header is not None:
             carry.header = [c or f"Kolom {i + 1}" for i, c in enumerate(pending_header)]
             pending_header = None
+
+        for i, c in enumerate(cleaned):
+            if c and _ROW_ID_RE.match(c):
+                id_hits[i] = id_hits.get(i, 0) + 1
 
         filled: List[str] = []
         for i, cell in enumerate(raw):
