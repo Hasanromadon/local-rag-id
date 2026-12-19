@@ -5,6 +5,8 @@ from typing import Dict, List, Optional
 
 _NUMERIC_RE = re.compile(r"^(?:Rp\.?\s*)?[\d.,\s%/\-]+$", re.IGNORECASE)
 _NOT_HEADER_RE = re.compile(r"^\(?[0-9A-Za-z]{1,3}[.)]\)?$|^[-=+*\u2022]$")
+# Sel judul kolom tahun: "2024", "2023 (Rp)", "TA 2024"
+_YEAR_RE = re.compile(r"^(?:(?:TA|Tahun|Per)\s+)?(?:19|20)\d{2}(?:\s*\([^)]*\))?$", re.IGNORECASE)
 _ROW_ID_RE = re.compile(r"^[A-Za-z]?\d{1,4}[A-Za-z]?$")
 _MIN_ID_ROWS = 3  # baris data minimal yang membuktikan sebuah kolom berisi urutan nomor baris
 
@@ -28,10 +30,25 @@ def _is_header(cells: List[str]) -> bool:
     # Header tabel berisi label ringkas; sel dengan kalimat naratif panjang (> 35 karakter) adalah data
     if any(len(c) > 35 for c in filled):
         return False
+    if len(filled) * 2 >= len(cells) and _is_year_header(filled):
+        return True
     return (
         len(filled) >= 2 and len(filled) * 2 >= len(cells)
         and not any(_NUMERIC_RE.match(c) or _NOT_HEADER_RE.match(c) for c in filled)
     )
+
+
+def _is_year_header(filled: List[str]) -> bool:
+    """Judul kolom neraca komparatif ('NO | URAIAN | REFF | 2024 | 2023'): label teks dan tahun.
+
+    Label bersih dari angka: label bernomor ('NO 65') berarti header dan baris data pertama menyatu."""
+    years = [c for c in filled if _YEAR_RE.match(c)]
+    labels = [c for c in filled if not _YEAR_RE.match(c)]
+    if not labels or any(any(ch.isdigit() for ch in c) or _NOT_HEADER_RE.match(c) for c in labels):
+        return False
+    # satu angka mirip tahun dalam baris data ("Pemasaran | 2000") bukan header; perbandingan butuh dua tahun berdekatan
+    values = sorted({int(re.search(r"(?:19|20)\d{2}", c).group()) for c in years})
+    return len(values) >= 2 and values[-1] - values[0] <= 10
 
 
 def _row_id_in_sequence(cleaned: List[str], id_hits: Dict[int, int]) -> bool:
@@ -126,7 +143,7 @@ def rows_to_records(rows: List[List[Optional[str]]], carry: _Carry) -> List[str]
                     carry.header = [c or f"Kolom {i + 1}" for i, c in enumerate(pending_header)]
                     pending_header = None
 
-        if repeated_header is not None and cleaned == repeated_header:
+        if repeated_header is not None and [c or f"Kolom {i + 1}" for i, c in enumerate(cleaned)] == repeated_header:
             repeated_header = None
             continue  # header yang diulang di halaman berikutnya
 
