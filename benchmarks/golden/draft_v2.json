@@ -819,6 +819,7 @@
    "page": 11,
    "answer_type": "ocr_table_number",
    "ai_visual_check": "nilai dicocokkan dengan gambar halaman diperbesar oleh model (bukan manusia): baris 307-308 bernilai sama; label unik di korpus (pemeriksaan teks 11 dokumen lain)",
+   "ai_note": "butir sulit karena bukti bertentangan di dokumen yang sama: catatan CaLK hal. 81 (5.2.2 Ekuitas) memuat baris 'Ekuitas untuk Dikonsolidasikan' tanpa nilai dan berjumlah 517.511.642.377,11, sedangkan neraca hal. 11 memberi 319.892.037.324,00 (konsisten: 517.511.642.377,11 + 319.892.037.324,00 = 837.403.679.701,11 = JUMLAH EKUITAS). Pada uji, model 4B menolak atau menjawab 517.511.642.377,11 bila hal. 81 ikut di konteks, dan benar bila hanya potongan neraca. Belum dicek apakah baris kosong di hal. 81 memang kosong di gambar PDF. Peninjau: pastikan kunci tetap 319.892.037.324,00 dan pertimbangkan butir ini dianalisis terpisah dari butir tabel biasa.",
    "reviewed": false
   },
   {
