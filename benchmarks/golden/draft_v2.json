@@ -666,90 +666,6 @@
    "reviewed": false
   },
   {
-   "q": "Berapa jumlah aset lancar Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
-   "kind": "answerable",
-   "any": [
-    "437.612.467,56"
-   ],
-   "doc": "jateng_dispora_calk_2024.pdf",
-   "page": 8,
-   "answer_type": "ocr_table_number",
-   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
-   "reviewed": false
-  },
-  {
-   "q": "Berapa jumlah aset lancar Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2023?",
-   "kind": "answerable",
-   "any": [
-    "1.064.458.203,43"
-   ],
-   "doc": "jateng_dispora_calk_2024.pdf",
-   "page": 8,
-   "answer_type": "ocr_table_number",
-   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
-   "reviewed": false
-  },
-  {
-   "q": "Berapa jumlah ekuitas Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
-   "kind": "answerable",
-   "any": [
-    "837.403.679.701,11"
-   ],
-   "doc": "jateng_dispora_calk_2024.pdf",
-   "page": 11,
-   "answer_type": "ocr_table_number",
-   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
-   "reviewed": false
-  },
-  {
-   "q": "Berapa jumlah ekuitas Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2023?",
-   "kind": "answerable",
-   "any": [
-    "915.818.176.349,29"
-   ],
-   "doc": "jateng_dispora_calk_2024.pdf",
-   "page": 11,
-   "answer_type": "ocr_table_number",
-   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
-   "reviewed": false
-  },
-  {
-   "q": "Berapa nilai persediaan Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
-   "kind": "answerable",
-   "any": [
-    "259.302.190,00"
-   ],
-   "doc": "jateng_dispora_calk_2024.pdf",
-   "page": 8,
-   "answer_type": "ocr_table_number",
-   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
-   "reviewed": false
-  },
-  {
-   "q": "Berapa nilai beban dibayar dimuka Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
-   "kind": "answerable",
-   "any": [
-    "178.310.277,56"
-   ],
-   "doc": "jateng_dispora_calk_2024.pdf",
-   "page": 8,
-   "answer_type": "ocr_table_number",
-   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
-   "reviewed": false
-  },
-  {
-   "q": "Berapa nilai ekuitas untuk dikonsolidasikan Dinas Kepemudaan, Olahraga dan Pariwisata Provinsi Jawa Tengah per 31 Desember 2024?",
-   "kind": "answerable",
-   "any": [
-    "319.892.037.324,00"
-   ],
-   "doc": "jateng_dispora_calk_2024.pdf",
-   "page": 11,
-   "answer_type": "ocr_table_number",
-   "ai_visual_check": "nilai dicocokkan dengan gambar halaman oleh model (bukan manusia)",
-   "reviewed": false
-  },
-  {
    "q": "Bagaimana cara membuat nasi goreng kampung yang enak?",
    "kind": "far_ood",
    "reviewed": false
@@ -867,6 +783,66 @@
   {
    "q": "Bagaimana cara membuat roti tawar di rumah tanpa oven?",
    "kind": "far_ood",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nilai Penyisihan Piutang Pendapatan pada neraca per 31 Desember 2024?",
+   "kind": "answerable",
+   "any": [
+    "370.051.669,00"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 8,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman diperbesar oleh model (bukan manusia): baris 81-82 mengandung nilai yang sama; label unik di korpus (pemeriksaan teks 11 dokumen lain)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nilai Beban Dibayar Dimuka Asuransi Barang Milik Daerah pada neraca per 31 Desember 2024?",
+   "kind": "answerable",
+   "any": [
+    "178.310.277,56"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 8,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman diperbesar oleh model (bukan manusia): baris 84 dan 87 bernilai sama; label unik di korpus (pemeriksaan teks 11 dokumen lain)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nilai Ekuitas untuk Dikonsolidasikan pada neraca per 31 Desember 2024?",
+   "kind": "answerable",
+   "any": [
+    "319.892.037.324,00"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 11,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman diperbesar oleh model (bukan manusia): baris 307-308 bernilai sama; label unik di korpus (pemeriksaan teks 11 dokumen lain)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa nilai Ekuitas untuk Dikonsolidasikan pada neraca per 31 Desember 2023?",
+   "kind": "answerable",
+   "any": [
+    "244.086.870.849,00"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 11,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman diperbesar oleh model (bukan manusia): baris 307-308 bernilai sama; label unik di korpus (pemeriksaan teks 11 dokumen lain)",
+   "reviewed": false
+  },
+  {
+   "q": "Berapa saldo RK PPKD pada neraca per 31 Desember 2024?",
+   "kind": "answerable",
+   "any": [
+    "319.892.037.324,00"
+   ],
+   "doc": "jateng_dispora_calk_2024.pdf",
+   "page": 11,
+   "answer_type": "ocr_table_number",
+   "ai_visual_check": "nilai dicocokkan dengan gambar halaman diperbesar oleh model (bukan manusia): baris 308; label unik di korpus (pemeriksaan teks 11 dokumen lain)",
    "reviewed": false
   }
  ]
