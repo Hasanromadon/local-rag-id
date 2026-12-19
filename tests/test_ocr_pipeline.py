@@ -235,3 +235,40 @@ def test_photo_page_is_skipped_but_text_pages_of_the_same_pdf_are_kept(monkeypat
     pages = [d.metadata["page"] for d in docs]
     assert 1 in pages
     assert not any("DOKUMEN SCAN / GAMBAR RESMI" in d.content for d in docs if d.metadata["page"] == 2)
+
+
+def test_financial_statement_labels_that_lost_their_spaces_are_restored():
+    from app.services.ocr_engine import restore_spaces
+
+    assert restore_spaces("RKPPKD") == "RK PPKD"
+    assert restore_spaces("JUMLAHEKUITAS") == "JUMLAH EKUITAS"
+    assert restore_spaces("NERACAKOMPARATIF") == "NERACA KOMPARATIF"
+    assert restore_spaces("LAPORANPERUBAHANEKUITAS") == "LAPORAN PERUBAHAN EKUITAS"
+    assert restore_spaces("JUMLAHPENDAPATANDAERAH") == "JUMLAH PENDAPATAN DAERAH"
+    assert restore_spaces("DINASKEPEMUDAAN,OLAHRAGADANPARIWISATA") == "DINAS KEPEMUDAAN,OLAHRAGA DAN PARIWISATA"
+
+
+def test_a_word_glued_to_a_following_function_word_is_split():
+    from app.services.ocr_engine import restore_spaces
+
+    assert restore_spaces("Pinjamankepada") == "Pinjaman kepada"
+    assert restore_spaces("Investasidalam") == "Investasi dalam"
+    assert restore_spaces("Keuntungandari") == "Keuntungan dari"
+    assert restore_spaces("Lainnyasesuaidengan") == "Lainnya sesuai dengan"
+
+
+def test_legitimate_words_are_not_split():
+    from app.services.ocr_engine import restore_spaces
+
+    for word in ["Terbayang", "Kualitas", "Kepada", "Sayang", "Batas", "Dibatas", "Pedalaman", "TENGAH", "URAIAN",
+                 "PEMERINTAH", "SALDO", "KEPALA", "DAERAH", "TAHUNAN", "DAN", "PROVINSI", "REALISASI", "ANGGARAN",
+                 "Mengatasi", "menghindari", "dihindari", "terhindari", "Perdagangan", "Tanggungjawab", "Berdasarkan", "Dibayar", "Kewajiban"]:
+        assert restore_spaces(word) == word, word
+
+
+def test_function_word_split_needs_a_long_enough_prefix_and_a_word_boundary():
+    from app.services.ocr_engine import restore_spaces
+
+    assert restore_spaces("Sedengan") == "Sedengan"            # awalan 2 huruf terlalu pendek untuk kata panjang
+    assert restore_spaces("Pengaturanyangan") == "Pengaturanyangan"   # tail diikuti huruf: bukan kata terpisah
+    assert restore_spaces("Pengaturanyang") == "Pengaturan yang"

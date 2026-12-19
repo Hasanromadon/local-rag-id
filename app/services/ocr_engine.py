@@ -35,8 +35,19 @@ PENGHASILAN NEGARA KEMENTERIAN KEUANGAN DINAS BADAN NASIONAL UMUM DIREKTUR JENDE
 DAFTAR DATA TABEL TOTAL JUMLAH NAMA ALAMAT KETENTUAN SYARAT PENGAJUAN PERSETUJUAN LAYANAN KESEHATAN KECAMATAN
 DESA KELURAHAN KEPOLISIAN PENDIDIKAN KEBUDAYAAN SOSIAL TENAGA KERJA TRANSMIGRASI
 UMK UMP UMR UMSK PPH PPN NPWP BPJS PMK THR SOP HRD
+KEPEMUDAAN OLAHRAGA PARIWISATA NERACA KOMPARATIF ANGGARAN OPERASIONAL PENDAPATAN TRANSFER DEFISIT KEGIATAN NON
+PERUBAHAN EKUITAS PERTANGGUNGJAWABAN PELAKSANAAN APBD REALISASI BELANJA OPERASI TIDAK TERDUGA ASLI RK PPKD ASET
+LANCAR TETAP LAINNYA KEWAJIBAN PENDEK PANJANG BEBAN PERSEDIAAN PIUTANG KAS INVESTASI MODAL SURPLUS SALDO LEBIH ARUS
+MASUK KELUAR PEMBIAYAAN PENERIMAAN PENGELUARAN BUNGA HIBAH BANTUAN BAGI HASIL RETRIBUSI PEGAWAI BARANG JASA SUBSIDI
+LUAR BIASA POS DANA
 """.split())
-_CAPS_RUN_RE = re.compile(r"[A-Z]{8,}")
+_CAPS_RUN_RE = re.compile(r"[A-Z]{6,}")
+
+# Kata fungsi yang menempel di ujung kata sebelumnya ("Pinjamankepada"). Kata panjang cukup berawalan 4 huruf kecil;
+# kata pendek ("yang", "atas") menuntut awalan 6 agar kata sah seperti "Terbayang" tidak terpotong.
+_LONG_TAIL_RE = re.compile(r"(?<=[a-z]{4})(kepada|terhadap|dengan|untuk|sesuai)(?![a-z])")
+# "hindari" memuat "dari" ("menghindari"): awalan sah itu dikecualikan agar kata dasar tidak terpotong.
+_SHORT_TAIL_RE = re.compile(r"(?<=[a-z]{6})(?<!menghin)(?<!dihin)(?<!terhin)(?<!berhin)(dari|dalam|atas|pada|yang)(?![a-z])")
 
 
 def _segment_caps(run: str) -> str:
@@ -58,6 +69,11 @@ def restore_spaces(text: str) -> str:
     text = unicodedata.normalize("NFKC", text)
     for pattern, repl in _SPACE_FIXES:
         text = pattern.sub(repl, text)
+    for _ in range(4):  # "Lainnyasesuaidengan": tiap putaran melepas satu kata fungsi dari ujung
+        split = _SHORT_TAIL_RE.sub(r" \1", _LONG_TAIL_RE.sub(r" \1", text))
+        if split == text:
+            break
+        text = split
     return _CAPS_RUN_RE.sub(lambda m: _segment_caps(m.group()), text)
 
 
