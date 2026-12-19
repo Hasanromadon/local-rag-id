@@ -37,6 +37,21 @@ class PageTables:
     bboxes: Optional[List[List[float]]] = None
     orphan_rows: int = 0  # baris bernilai di luar tabel bergaris (teks biasa)
     table_amounts: int = 0  # sel bernilai (angka sungguhan) di dalam tabel bergaris
+    heading: str = ""  # judul tabel (prosa tepat di atasnya) bila ada
+
+
+def apply_continuation_title(result: "PageTables", number: int, carry: _Carry) -> None:
+    """Halaman tabel tanpa judul yang langsung menyambung halaman bertabel berjudul membawa judul itu.
+
+    Neraca atau lampiran lintas halaman hanya memuat judul di halaman pertama; tanpa ini potongan halaman lanjutan
+    berisi baris angka tanpa konteks (jenis laporan, entitas, periode) sehingga tidak ditemukan oleh pertanyaan."""
+    if result is None or result.table_count <= 0:
+        return
+    if result.heading:
+        carry.title, carry.title_page = result.heading, number
+    elif carry.title and carry.title_page == number - 1:
+        result.text = f"{carry.title} (lanjutan)\n{result.text}"
+        carry.title_page = number
 
 
 def _is_upright(obj) -> bool:
@@ -69,6 +84,8 @@ class PdfTableExtractor:
                             else:
                                 skipped_ocr += 1
                     if result is not None:
+                        if spread_x is None:
+                            apply_continuation_title(result, number, carry)
                         pages[number] = result
                     page.flush_cache()
             if skipped_ocr:
@@ -208,7 +225,7 @@ class PdfTableExtractor:
         return PageTables(
             text=layout.text, table_count=layout.table_count, row_count=layout.row_count,
             mode="borderless_table_records",
-            bboxes=bboxes_list,
+            bboxes=bboxes_list, heading=layout.heading,
         )
 
     @staticmethod
@@ -233,5 +250,5 @@ class PdfTableExtractor:
             text=layout.text, table_count=layout.table_count, row_count=layout.row_count,
             mode="ocr_table_records" if layout.table_count else "ocr_text",
             ocr=True, ocr_confidence=layout.mean_confidence,
-            bboxes=bboxes_list,
+            bboxes=bboxes_list, heading=layout.heading,
         )

@@ -13,6 +13,8 @@ _MIN_ID_ROWS = 3  # baris data minimal yang membuktikan sebuah kolom berisi urut
 class _Carry:
     header: Optional[List[str]] = None
     last_row: Dict[int, str] = field(default_factory=dict)
+    title: Optional[str] = None  # judul tabel dari halaman pertamanya, dibawa ke halaman lanjutan
+    title_page: int = 0  # halaman terakhir yang memuat tabel dengan judul itu (asli atau lanjutan)
 
 
 def _clean(cell: Optional[str]) -> str:

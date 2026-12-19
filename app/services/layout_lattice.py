@@ -29,6 +29,21 @@ def _split_word_at(word: Any, boundaries: List[float]) -> List[Any]:
     return out
 
 
+def _leading_title_rows(rows: List[List[str]]) -> List[str]:
+    """Baris awal grid yang hanya berisi satu-dua sel sebelum baris header berkolom banyak: judul laporan yang
+    digambar di dalam bingkai tabel (neraca, laporan realisasi). Baris berawalan nomor baris adalah data."""
+    out: List[str] = []
+    for r in rows[:6]:
+        cells = [c for c in r if c]
+        if not cells or len(cells) > 2:
+            break
+        first = cells[0].split()[0]
+        if first.isdigit() and len(first) <= 3:
+            break
+        out.append(" ".join(cells))
+    return out
+
+
 def _table_grid(words: List[Any], rules) -> Optional[Tuple[List[float], List[float]]]:
     """Kisi tabel dari garis gambar: (batas_x, batas_y_baris) atau None bila tidak meyakinkan."""
     if not rules.verticals:
@@ -68,7 +83,7 @@ def _has_vertical(rules, x: float, y0: float, y1: float, tol: float = 6.0, cover
 def lattice_layout(words: List[Any], rules, carry: _Carry, normalize_numbers: bool = False) -> Optional[Any]:
     """Tabel bergaris pada gambar: baris = pita antar garis horizontal, kolom = antar garis vertikal.
     Menangani sel bersisi banyak baris dan sel yang teksnya di tengah secara vertikal."""
-    from app.services.layout_tables import PageLayout, Word, group_lines, MIN_TABLE_ROWS
+    from app.services.layout_tables import PageLayout, Word, group_lines, MIN_TABLE_ROWS, heading_of
     from app.services.spatial_table_builder import _fill_merged_groups
 
     grid = _table_grid(words, rules)
@@ -139,7 +154,9 @@ def lattice_layout(words: List[Any], rules, carry: _Carry, normalize_numbers: bo
 
     above = [w for w in prose if w.center_y < ys[0]]
     below = [w for w in prose if w.center_y >= ys[0]]
-    out = [ln.text for ln in group_lines(above)] + [t for _, t in sorted(captions)] + records
+    heading_lines = [ln.text for ln in group_lines(above)] + [t for _, t in sorted(captions)]
+    out = heading_lines + records
+    heading_lines = heading_lines + _leading_title_rows(rows)
     out += [ln.text for ln in group_lines(below)]
     confs = [w.conf for w in words if w.conf is not None]
     return PageLayout(
@@ -147,4 +164,5 @@ def lattice_layout(words: List[Any], rules, carry: _Carry, normalize_numbers: bo
         table_count=1,
         row_count=len(records),
         mean_confidence=round(sum(confs) / len(confs), 4) if confs else None,
+        heading=heading_of(heading_lines),
     )

@@ -76,6 +76,26 @@ class PageLayout:
     row_count: int = 0
     mean_confidence: Optional[float] = None
     bboxes: List[List[float]] = field(default_factory=list)
+    heading: str = ""  # baris prosa tepat di atas tabel pertama (judul tabel), bila pendek
+
+
+HEADING_MAX_LINES = 5
+HEADING_MAX_CHARS = 400
+HEADING_MIN_CHARS = 12
+
+
+def heading_of(lines: List[str]) -> str:
+    """Judul tabel = prosa di atas tabel bila hanya beberapa baris pendek; blok narasi panjang bukan judul."""
+    lines = [ln.strip() for ln in lines if ln and ln.strip()]
+    if not lines or len(lines) > HEADING_MAX_LINES:
+        return ""
+    text = " ".join(lines)
+    tokens = text.split()
+    numeric = sum(1 for tok in tokens if any(ch.isdigit() for ch in tok))
+    # label bagian satu kata ("ASET") dan deretan angka bukan judul
+    if len(text) > HEADING_MAX_CHARS or len(text) < HEADING_MIN_CHARS or len(tokens) < 2 or numeric * 2 > len(tokens):
+        return ""
+    return text
 
 
 def group_lines(words: List[Word]) -> List[Line]:
@@ -210,6 +230,7 @@ def layout_page(
     row_count = 0
     table_count = 0
     table_bboxes: List[List[float]] = []
+    heading = ""
     k = 0
     while k < len(lines):
         block = by_start.get(k)
@@ -222,6 +243,8 @@ def layout_page(
             out.extend(ln.text for ln in lines[block.first_line:block.last_line + 1])
             k = block.last_line + 1
             continue
+        if table_count == 0:
+            heading = heading_of(list(out))
         row_count += len(records)
         table_count += 1
         block_words = [w for ln in lines[block.first_line:block.last_line + 1] for w in ln.words]
@@ -242,4 +265,5 @@ def layout_page(
         row_count=row_count,
         mean_confidence=round(sum(confs) / len(confs), 4) if confs else None,
         bboxes=table_bboxes,
+        heading=heading,
     )
